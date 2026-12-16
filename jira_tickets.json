@@ -1,0 +1,1509 @@
+[
+  {
+    "ticket_id": "CRM-215",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-10-08",
+    "updated_date": "2025-10-22",
+    "linked_pr": "crm-deals-api#142",
+    "summary": "Implement POST /api/v2/leads/{id}/convert",
+    "description": "As a sales ops user I need to convert qualified leads into deals and optionally trigger billing.",
+    "acceptance_criteria": [
+      "Given lead status QUALIFIED, POST /api/v2/leads/{id}/convert returns 201 with deal body",
+      "Given lead CONVERTED or DISQUALIFIED, API returns 409 LEAD_NOT_CONVERTIBLE",
+      "When autoInvoice true, deals-api calls POST /internal/v1/invoices/draft on billing service"
+    ],
+    "comments": [
+      "Merged after CRM-198 conflict checks; see leadConversionController.ts",
+      "QA signed off on lead_7f3a9c fixture"
+    ]
+  },
+  {
+    "ticket_id": "CRM-312",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-01",
+    "updated_date": "2025-11-14",
+    "linked_pr": "crm-web-ui#88",
+    "summary": "Lead convert modal at /leads/:id/convert",
+    "description": "React modal collects deal value, currency, tier, auto-invoice toggle.",
+    "acceptance_criteria": [
+      "Route /leads/:id/convert renders ConvertLeadModal.tsx",
+      "Enterprise tier blocks submit when deal value < 10000",
+      "Enterprise tier requires Tax ID field before POST /api/v2/leads/{id}/convert"
+    ],
+    "comments": [
+      "Design approved in Figma CRM-300",
+      "Added client validation in convertLead.ts mirroring API"
+    ]
+  },
+  {
+    "ticket_id": "BILL-088",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-09-12",
+    "updated_date": "2025-10-01",
+    "linked_pr": "crm-billing-service#56",
+    "summary": "Finance approval gate on enterprise high-value drafts",
+    "description": "Internal invoice draft must route large enterprise deals to finance queue.",
+    "acceptance_criteria": [
+      "POST /internal/v1/invoices/draft sets status PENDING_FINANCE_APPROVAL when accountTier Enterprise and dealValue > 50000",
+      "Otherwise status remains DRAFT",
+      "Rule documented in code comment only until BILL-120 runbook ships"
+    ],
+    "comments": [
+      "Threshold agreed with Finance 2025-09-30 \u2014 replaces legacy 25k rule per CRM-601",
+      "Not in 2023 PDF spec intentionally for RAG eval"
+    ]
+  },
+  {
+    "ticket_id": "CRM-501",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-02",
+    "updated_date": "2025-12-09",
+    "linked_pr": "crm-deals-api#201",
+    "summary": "Invoice BFF: list and approve for finance UI",
+    "description": "Expose billing invoices through deals-api so browser never hits internal billing host.",
+    "acceptance_criteria": [
+      "GET /api/v2/invoices proxies GET /internal/v1/invoices",
+      "POST /api/v2/invoices/{id}/approve proxies billing approve endpoint",
+      "502 returned when billing service unavailable"
+    ],
+    "comments": [
+      "Pairs with CRM-525 invoices page"
+    ]
+  },
+  {
+    "ticket_id": "CRM-525",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-05",
+    "updated_date": "2025-12-11",
+    "linked_pr": "crm-web-ui#104",
+    "summary": "Invoices page with finance approve action",
+    "description": "Finance users approve PENDING_FINANCE_APPROVAL invoices from UI.",
+    "acceptance_criteria": [
+      "/invoices lists invoiceId, dealId, amount, status from GET /api/v2/invoices",
+      "Approve button visible only when status is PENDING_FINANCE_APPROVAL",
+      "Successful approve refreshes list with status DRAFT"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-420",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-20",
+    "updated_date": "2025-11-25",
+    "linked_pr": "crm-deals-api#178",
+    "summary": "List leads with status filter",
+    "description": "GET /api/v2/leads for lead grid.",
+    "acceptance_criteria": [
+      "GET /api/v2/leads returns items and total",
+      "Optional query status filters case-insensitively to enum"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-421",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-20",
+    "updated_date": "2025-11-26",
+    "linked_pr": "crm-deals-api#179",
+    "summary": "Create lead API",
+    "description": "Manual lead capture from integrations.",
+    "acceptance_criteria": [
+      "POST /api/v2/leads validates email and creates NEW lead with generated id"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-422",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-22",
+    "updated_date": "2025-11-28",
+    "linked_pr": "crm-deals-api#180",
+    "summary": "Patch lead status and owner",
+    "description": "Allow AE to disqualify or qualify leads.",
+    "acceptance_criteria": [
+      "PATCH /api/v2/leads/{id} rejects edits when lead already CONVERTED"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-423",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-23",
+    "updated_date": "2025-11-29",
+    "linked_pr": "crm-deals-api#181",
+    "summary": "Lead activity timeline API",
+    "description": "Support activity feed on lead detail.",
+    "acceptance_criteria": [
+      "GET /api/v2/leads/{id}/activities returns items filtered by leadId"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-424",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-23",
+    "updated_date": "2025-11-30",
+    "linked_pr": "crm-deals-api#182",
+    "summary": "Post lead notes",
+    "description": "Capture free-form notes on leads.",
+    "acceptance_criteria": [
+      "POST /api/v2/leads/{id}/notes returns 201 with note id and createdAt"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-430",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-28",
+    "updated_date": "2025-12-03",
+    "linked_pr": "crm-deals-api#190",
+    "summary": "List deals with optional stage filter",
+    "description": "Pipeline board data source.",
+    "acceptance_criteria": [
+      "GET /api/v2/deals supports ?stage= query"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-431",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-28",
+    "updated_date": "2025-12-04",
+    "linked_pr": "crm-deals-api#191",
+    "summary": "Deal detail with related lead",
+    "description": "Single deal view enrichment.",
+    "acceptance_criteria": [
+      "GET /api/v2/deals/{id} returns deal and lead objects"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-432",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-29",
+    "updated_date": "2025-12-05",
+    "linked_pr": "crm-deals-api#192",
+    "summary": "Update deal pipeline stage",
+    "description": "Move deals across stages.",
+    "acceptance_criteria": [
+      "PATCH /api/v2/deals/{id}/stage accepts stage enum and persists"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-440",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-01",
+    "updated_date": "2025-12-06",
+    "linked_pr": "crm-deals-api#195",
+    "summary": "List and create accounts",
+    "description": "Account master for conversion linking.",
+    "acceptance_criteria": [
+      "GET /api/v2/accounts and POST /api/v2/accounts implemented with in-memory store"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-442",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-01",
+    "updated_date": "2025-12-06",
+    "linked_pr": "crm-deals-api#196",
+    "summary": "Account detail includes contacts",
+    "description": "Account 360 view.",
+    "acceptance_criteria": [
+      "GET /api/v2/accounts/{id} returns account and contacts array"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-450",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-02",
+    "updated_date": "2025-12-07",
+    "linked_pr": "crm-deals-api#198",
+    "summary": "Contacts list API",
+    "description": "Contact picker support.",
+    "acceptance_criteria": [
+      "GET /api/v2/contacts supports accountId filter"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-460",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-03",
+    "updated_date": "2025-12-08",
+    "linked_pr": "crm-deals-api#200",
+    "summary": "Tasks list and create",
+    "description": "Task management for AEs.",
+    "acceptance_criteria": [
+      "GET /api/v2/tasks and POST /api/v2/tasks with relatedType lead|deal|account"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-462",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-04",
+    "updated_date": "2025-12-08",
+    "linked_pr": "crm-deals-api#202",
+    "summary": "Complete task endpoint",
+    "description": "Mark tasks done from UI.",
+    "acceptance_criteria": [
+      "PATCH /api/v2/tasks/{id}/complete sets completed true"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-441",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-04",
+    "updated_date": "2025-12-09",
+    "linked_pr": "crm-deals-api#203",
+    "summary": "Pipeline summary aggregates",
+    "description": "Dashboard KPI for pipeline value.",
+    "acceptance_criteria": [
+      "GET /api/v2/pipeline/summary returns byStage count and totalValue"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-452",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-05",
+    "updated_date": "2025-12-10",
+    "linked_pr": "crm-deals-api#204",
+    "summary": "Conversion metrics report",
+    "description": "Exec reporting endpoint.",
+    "acceptance_criteria": [
+      "GET /api/v2/reports/conversion-metrics returns leadCount and conversionRate"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-409",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-10-15",
+    "updated_date": "2025-10-18",
+    "linked_pr": "crm-deals-api#170",
+    "summary": "Session user stub GET /api/v2/users/me",
+    "description": "Header identity for POC.",
+    "acceptance_criteria": [
+      "Returns displayName, role, team for dashboard"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-518",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Task",
+    "status": "Done",
+    "created_date": "2025-12-06",
+    "updated_date": "2025-12-07",
+    "linked_pr": "crm-deals-api#210",
+    "summary": "Webhook integration smoke test endpoint",
+    "description": "POST /api/v2/webhooks/test logs payload.",
+    "acceptance_criteria": [
+      "Returns 202 accepted with event name echo"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-530",
+    "sub_project": "Web_UI",
+    "issue_type": "Epic",
+    "status": "Done",
+    "created_date": "2025-12-01",
+    "updated_date": "2025-12-12",
+    "linked_pr": null,
+    "summary": "CRM app shell and entity pages",
+    "description": "Navigation across leads, deals, accounts, tasks, invoices.",
+    "acceptance_criteria": [
+      "AppLayout provides top nav to all major routes",
+      "Dashboard shows pipeline and conversion KPIs"
+    ],
+    "comments": [
+      "Child stories CRM-531..CRM-538"
+    ]
+  },
+  {
+    "ticket_id": "CRM-531",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-07",
+    "updated_date": "2025-12-10",
+    "linked_pr": "crm-web-ui#110",
+    "summary": "Dashboard page wired to pipeline and metrics APIs",
+    "description": "Home dashboard for CRM Suite.",
+    "acceptance_criteria": [
+      "/dashboard calls GET /api/v2/users/me, pipeline/summary, reports/conversion-metrics"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-532",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-07",
+    "updated_date": "2025-12-10",
+    "linked_pr": "crm-web-ui#111",
+    "summary": "Leads list and detail pages",
+    "description": "Lead grid and timeline.",
+    "acceptance_criteria": [
+      "/leads lists via GET /api/v2/leads",
+      "/leads/:id shows activities"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-533",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-08",
+    "updated_date": "2025-12-11",
+    "linked_pr": "crm-web-ui#112",
+    "summary": "Deals pipeline and detail",
+    "description": "Deal board UI.",
+    "acceptance_criteria": [
+      "/deals filters by stage",
+      "/deals/:id can advance stage via PATCH"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-534",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-08",
+    "updated_date": "2025-12-11",
+    "linked_pr": "crm-web-ui#113",
+    "summary": "Accounts and contacts pages",
+    "description": "Account 360 lite.",
+    "acceptance_criteria": [
+      "/accounts and /accounts/:id",
+      "/contacts lists all contacts"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-535",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-09",
+    "updated_date": "2025-12-11",
+    "linked_pr": "crm-web-ui#114",
+    "summary": "Tasks page with complete action",
+    "description": "Open tasks for reps.",
+    "acceptance_criteria": [
+      "/tasks lists tasks and PATCH complete refreshes grid"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-287",
+    "sub_project": "Web_UI",
+    "issue_type": "Task",
+    "status": "Done",
+    "created_date": "2025-10-20",
+    "updated_date": "2025-10-21",
+    "linked_pr": "crm-web-ui#72",
+    "summary": "Vite dev proxy for /api to deals-api",
+    "description": "Local dev routing.",
+    "acceptance_criteria": [
+      "vite.config.ts proxies /api to localhost:8081"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-071",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-08-20",
+    "updated_date": "2025-09-01",
+    "linked_pr": "crm-billing-service#40",
+    "summary": "Pydantic models with camelCase aliases",
+    "description": "Interop with Node deals-api JSON.",
+    "acceptance_criteria": [
+      "GET /internal/v1/invoices/{invoice_id} returns invoiceId alias fields"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-090",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-10-05",
+    "updated_date": "2025-10-12",
+    "linked_pr": "crm-billing-service#58",
+    "summary": "List invoices internal endpoint",
+    "description": "Support BFF pagination later.",
+    "acceptance_criteria": [
+      "GET /internal/v1/invoices returns array of draft records"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-091",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-10-06",
+    "updated_date": "2025-10-14",
+    "linked_pr": "crm-billing-service#59",
+    "summary": "Finalize invoice after draft",
+    "description": "Block finalize when pending finance approval.",
+    "acceptance_criteria": [
+      "POST /internal/v1/invoices/{id}/finalize returns 409 if PENDING_FINANCE_APPROVAL"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-102",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-10-10",
+    "updated_date": "2025-10-18",
+    "linked_pr": "crm-billing-service#61",
+    "summary": "Finance approve releases invoice to DRAFT",
+    "description": "Pairs with CRM-503 BFF.",
+    "acceptance_criteria": [
+      "POST /internal/v1/invoices/{id}/approve only when status PENDING_FINANCE_APPROVAL"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-103",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-10-15",
+    "updated_date": "2025-10-22",
+    "linked_pr": "crm-billing-service#62",
+    "summary": "Payment intent after finalized invoice",
+    "description": "Payment collection stub.",
+    "acceptance_criteria": [
+      "POST /internal/v1/payments/intent requires invoice FINALIZED"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-110",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-01",
+    "updated_date": "2025-11-08",
+    "linked_pr": "crm-billing-service#70",
+    "summary": "Subscription CRUD stub",
+    "description": "Expansion revenue POC.",
+    "acceptance_criteria": [
+      "GET and POST /internal/v1/subscriptions"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-113",
+    "sub_project": "Billing",
+    "issue_type": "Task",
+    "status": "Done",
+    "created_date": "2025-11-10",
+    "updated_date": "2025-11-12",
+    "linked_pr": "crm-billing-service#75",
+    "summary": "Expose static tax rate table",
+    "description": "GET /internal/v1/tax-rates for quoting.",
+    "acceptance_criteria": [
+      "Returns US-CA, US-NY, EU-DE rates"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-187",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Task",
+    "status": "Done",
+    "created_date": "2025-10-02",
+    "updated_date": "2025-10-05",
+    "linked_pr": "crm-deals-api#150",
+    "summary": "Extract billingClient service",
+    "description": "HTTP client for internal billing.",
+    "acceptance_criteria": [
+      "requestDraftInvoice posts camelCase body to billing draft endpoint"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-104",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Task",
+    "status": "Done",
+    "created_date": "2025-09-01",
+    "updated_date": "2025-09-05",
+    "linked_pr": "crm-deals-api#120",
+    "summary": "Seed QUALIFIED lead fixture lead_7f3a9c",
+    "description": "Integration test data.",
+    "acceptance_criteria": [
+      "GET /api/v2/leads/lead_7f3a9c returns QUALIFIED Northwind lead"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-198",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-10-10",
+    "updated_date": "2025-10-15",
+    "linked_pr": "crm-deals-api#145",
+    "summary": "409 when converting already CONVERTED or DISQUALIFIED lead",
+    "description": "Users double-clicking convert saw 500 instead of clear conflict.",
+    "acceptance_criteria": [
+      "POST convert on lead_b2e881 returns 409 with currentStatus CONVERTED",
+      "POST convert on lead_91dd04 returns 409 DISQUALIFIED"
+    ],
+    "comments": [
+      "Reproduced with parallel fetch from UI before debounce added in CRM-319"
+    ]
+  },
+  {
+    "ticket_id": "CRM-317",
+    "sub_project": "Web_UI",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-11-05",
+    "updated_date": "2025-11-08",
+    "linked_pr": "crm-web-ui#95",
+    "summary": "Double-submit on Convert button creates duplicate POSTs",
+    "description": "Convert modal did not disable button during in-flight request.",
+    "acceptance_criteria": [
+      "Submit disables primary button until response",
+      "Only one successful conversion per session"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-318",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-10-18",
+    "updated_date": "2025-10-21",
+    "linked_pr": "crm-deals-api#148",
+    "summary": "Enterprise conversion without Tax ID returns 422",
+    "description": "Missing ENTERPRISE_TAX_ID_REQUIRED error confused AEs.",
+    "acceptance_criteria": [
+      "422 body includes error ENTERPRISE_TAX_ID_REQUIRED when tier Enterprise and taxId blank"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-319",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-10-18",
+    "updated_date": "2025-10-20",
+    "linked_pr": "crm-deals-api#149",
+    "summary": "Enterprise deal value below 10000 rejected",
+    "description": "SMB amount submitted with Enterprise tier caused bad invoices.",
+    "acceptance_criteria": [
+      "422 ENTERPRISE_MIN_DEAL_VALUE when dealValue < 10000"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-320",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-10-25",
+    "updated_date": "2025-11-02",
+    "linked_pr": "crm-deals-api#155",
+    "summary": "Billing service timeout surfaces 502 DOWNSTREAM_FAILURE",
+    "description": "When billing down, convert with autoInvoice failed opaque 500.",
+    "acceptance_criteria": [
+      "Global error handler returns 502 with billing error message",
+      "Deal still created when billing fails \u2014 tracked CRM-321 follow-up"
+    ],
+    "comments": [
+      "Product decision: partial success documented in CRM-322"
+    ]
+  },
+  {
+    "ticket_id": "CRM-321",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-11-03",
+    "updated_date": "2025-11-10",
+    "linked_pr": null,
+    "summary": "Orphan deal when invoice draft fails",
+    "description": "Deal persisted but no invoice; finance manual process.",
+    "acceptance_criteria": [
+      "Future: compensating transaction or retry queue"
+    ],
+    "comments": [
+      "Won't implement retry in POC; documented in runbook"
+    ]
+  },
+  {
+    "ticket_id": "BILL-054",
+    "sub_project": "Billing",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-08-25",
+    "updated_date": "2025-08-28",
+    "linked_pr": "crm-billing-service#42",
+    "summary": "Unsupported currency rejected on draft",
+    "description": "JPY attempts caused silent 500.",
+    "acceptance_criteria": [
+      "422 when currency not in USD EUR GBP"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-323",
+    "sub_project": "Web_UI",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-11-12",
+    "updated_date": "2025-11-14",
+    "linked_pr": "crm-web-ui#98",
+    "summary": "UI did not surface API error message on convert failure",
+    "description": "Generic 'Conversion failed' only.",
+    "acceptance_criteria": [
+      "Banner shows deals-api message field when present"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-324",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-11-15",
+    "updated_date": "2025-11-18",
+    "linked_pr": "crm-deals-api#188",
+    "summary": "QUALIFIED-only guard returned 422 for CONTACTED leads",
+    "description": "Expected behavior clarified in docs.",
+    "acceptance_criteria": [
+      "422 LEAD_NOT_QUALIFIED includes currentStatus"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-105",
+    "sub_project": "Billing",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-10-20",
+    "updated_date": "2025-10-24",
+    "linked_pr": "crm-billing-service#64",
+    "summary": "Payment intent on draft invoice returns 422",
+    "description": "Finance tried pay before finalize.",
+    "acceptance_criteria": [
+      "Clear error: Invoice must be finalized before payment"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-325",
+    "sub_project": "Web_UI",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-12-01",
+    "updated_date": "2025-12-03",
+    "linked_pr": "crm-web-ui#102",
+    "summary": "Invoices page empty state when billing unreachable",
+    "description": "Show actionable error if billing not started.",
+    "acceptance_criteria": [
+      "Error banner mentions starting crm-billing-service on 8082"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-326",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-12-04",
+    "updated_date": "2025-12-06",
+    "linked_pr": "crm-deals-api#205",
+    "summary": "Deal not appearing in pipeline after convert",
+    "description": "Conversion did not write to dealsDb.",
+    "acceptance_criteria": [
+      "convertLead controller calls dealsDb.set after creation",
+      "GET /api/v2/deals includes newly converted deals"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-327",
+    "sub_project": "Billing",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-12-05",
+    "updated_date": "2025-12-08",
+    "linked_pr": "crm-billing-service#66",
+    "summary": "Approve on non-pending invoice returns 409",
+    "description": "Double approve caused inconsistent state.",
+    "acceptance_criteria": [
+      "POST approve returns 409 if not PENDING_FINANCE_APPROVAL"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-328",
+    "sub_project": "Web_UI",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-11-20",
+    "updated_date": "2025-11-22",
+    "linked_pr": "crm-web-ui#100",
+    "summary": "Enterprise Tax ID field hidden when switching tier from Enterprise to SMB",
+    "description": "Stale validation errors remained.",
+    "acceptance_criteria": [
+      "Clear taxId errors when accountTier is SMB"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-329",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-10-12",
+    "updated_date": "2025-10-14",
+    "linked_pr": "crm-deals-api#143",
+    "summary": "Lead id param array edge case in Express 5",
+    "description": "req.params.id typing caused build failure.",
+    "acceptance_criteria": [
+      "String(req.params.id) used in convert controller"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-106",
+    "sub_project": "Billing",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-09-05",
+    "updated_date": "2025-09-08",
+    "linked_pr": "crm-billing-service#48",
+    "summary": "Case sensitivity on Enterprise tier normalized",
+    "description": "accountTier 'enterprise' lowercase skipped gate \u2014 fixed via upper()",
+    "acceptance_criteria": [
+      "resolve_invoice_status uppercases tier before compare"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-401",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-03-10",
+    "updated_date": "2024-03-25",
+    "linked_pr": null,
+    "summary": "[v1] POST /api/v1/leads/convert without status checks",
+    "description": "Legacy convert accepted any lead status; deprecated by v2 flow.",
+    "acceptance_criteria": [
+      "v1 endpoint removed Q4 2025 \u2014 use POST /api/v2/leads/{id}/convert"
+    ],
+    "comments": [
+      "SUPERSEDED by CRM-215 \u2014 do not implement"
+    ]
+  },
+  {
+    "ticket_id": "CRM-402",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-04-02",
+    "updated_date": "2024-04-18",
+    "linked_pr": null,
+    "summary": "[v1] Single-page convert form at /convert-lead",
+    "description": "Old UI posted to v1 API without tier or tax validation.",
+    "acceptance_criteria": [
+      "Route removed in CRM-312"
+    ],
+    "comments": [
+      "SUPERSEDED \u2014 see /leads/:id/convert"
+    ]
+  },
+  {
+    "ticket_id": "BILL-040",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-05-12",
+    "updated_date": "2024-06-01",
+    "linked_pr": null,
+    "summary": "[2024] Enterprise finance gate at dealValue > 25000",
+    "description": "Original threshold from 2024 policy memo.",
+    "acceptance_criteria": [
+      "Set PENDING_FINANCE_APPROVAL when > 25000"
+    ],
+    "comments": [
+      "REPLACED \u2014 BILL-088 and CRM-601 raised threshold to 50000 effective 2026-01-01"
+    ]
+  },
+  {
+    "ticket_id": "CRM-403",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-06-15",
+    "updated_date": "2024-07-01",
+    "linked_pr": null,
+    "summary": "[v1] Synchronous invoice email on convert",
+    "description": "Monolithic billing in deals-api process.",
+    "acceptance_criteria": [
+      "Send PDF email inline"
+    ],
+    "comments": [
+      "SUPERSEDED \u2014 autoInvoice calls crm-billing-service per CRM-187"
+    ]
+  },
+  {
+    "ticket_id": "CRM-404",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-07-20",
+    "updated_date": "2024-08-05",
+    "linked_pr": null,
+    "summary": "[v1] POST /api/v1/invoices/create public endpoint",
+    "description": "Exposed billing publicly; security review failed.",
+    "acceptance_criteria": [
+      "Move to /internal/v1/* only"
+    ],
+    "comments": [
+      "Done in 2025 hardening epic"
+    ]
+  },
+  {
+    "ticket_id": "CRM-405",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-08-01",
+    "updated_date": "2024-08-20",
+    "linked_pr": null,
+    "summary": "Auto-invoice checkbox defaults to false",
+    "description": "2024 UX study preferred opt-in.",
+    "acceptance_criteria": [
+      "Default autoInvoice false in form"
+    ],
+    "comments": [
+      "SUPERSEDED \u2014 product now defaults true per CRM-312 AC"
+    ]
+  },
+  {
+    "ticket_id": "CRM-406",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-09-10",
+    "updated_date": "2024-09-30",
+    "linked_pr": null,
+    "summary": "[v1] Minimum Enterprise deal 5000 USD",
+    "description": "Old commercial policy.",
+    "acceptance_criteria": [
+      "Enterprise min 5000"
+    ],
+    "comments": [
+      "SUPERSEDED \u2014 minimum 10000 in CRM-319"
+    ]
+  },
+  {
+    "ticket_id": "BILL-041",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-10-05",
+    "updated_date": "2024-10-20",
+    "linked_pr": null,
+    "summary": "Draft invoice status always DRAFT",
+    "description": "Pre-dates finance approval workflow.",
+    "acceptance_criteria": [
+      "No PENDING_FINANCE_APPROVAL state"
+    ],
+    "comments": [
+      "SUPERSEDED by BILL-088"
+    ]
+  },
+  {
+    "ticket_id": "CRM-407",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Task",
+    "status": "Done",
+    "created_date": "2024-11-01",
+    "updated_date": "2024-11-15",
+    "linked_pr": null,
+    "summary": "[SPIKE] GraphQL convert mutation",
+    "description": "Explored GraphQL gateway; team stayed REST.",
+    "acceptance_criteria": [
+      "Prototype in branch graphql-spike"
+    ],
+    "comments": [
+      "Cancelled approach \u2014 REST v2 only"
+    ]
+  },
+  {
+    "ticket_id": "CRM-408",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2024-12-01",
+    "updated_date": "2024-12-15",
+    "linked_pr": null,
+    "summary": "Use Angular convert widget",
+    "description": "Legacy stack experiment.",
+    "acceptance_criteria": [
+      "Embed angular element"
+    ],
+    "comments": [
+      "SUPERSEDED \u2014 React ConvertLeadModal.tsx"
+    ]
+  },
+  {
+    "ticket_id": "CRM-601",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2026-01-05",
+    "updated_date": "2026-01-12",
+    "linked_pr": "crm-billing-service#80",
+    "summary": "Raise enterprise finance approval threshold to 50000",
+    "description": "Formalizes BILL-088 change; invalidates BILL-040 $25k documentation.",
+    "acceptance_criteria": [
+      "Production policy: Enterprise and dealValue > 50000 \u2192 PENDING_FINANCE_APPROVAL",
+      "Confluence page CRM-Finance-2026 updated"
+    ],
+    "comments": [
+      "Legal signed 2026-01-10",
+      "Deprecates all references to 25000 threshold"
+    ]
+  },
+  {
+    "ticket_id": "CRM-701",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Task",
+    "status": "Won't Fix",
+    "created_date": "2025-06-01",
+    "updated_date": "2025-06-15",
+    "linked_pr": null,
+    "summary": "Investigate slowness",
+    "description": "Users said convert feels slow sometimes.",
+    "acceptance_criteria": [],
+    "comments": [
+      "Insufficient data"
+    ]
+  },
+  {
+    "ticket_id": "CRM-702",
+    "sub_project": "Web_UI",
+    "issue_type": "Task",
+    "status": "Duplicate",
+    "created_date": "2025-08-10",
+    "updated_date": "2025-08-11",
+    "linked_pr": null,
+    "summary": "Add convert button",
+    "description": "Duplicate of CRM-312.",
+    "acceptance_criteria": [],
+    "comments": [
+      "Marked duplicate"
+    ]
+  },
+  {
+    "ticket_id": "CRM-703",
+    "sub_project": "Billing",
+    "issue_type": "Bug",
+    "status": "Cancelled",
+    "created_date": "2025-07-01",
+    "updated_date": "2025-07-20",
+    "linked_pr": null,
+    "summary": "Invoices wrong",
+    "description": "Vague report from sandbox.",
+    "acceptance_criteria": [],
+    "comments": [
+      "Cannot reproduce"
+    ]
+  },
+  {
+    "ticket_id": "CRM-704",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Task",
+    "status": "Won't Fix",
+    "created_date": "2025-05-20",
+    "updated_date": "2025-05-25",
+    "linked_pr": null,
+    "summary": "Investigate slowness on lead list",
+    "description": "",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-705",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "Cancelled",
+    "created_date": "2025-09-01",
+    "updated_date": "2025-09-02",
+    "linked_pr": null,
+    "summary": "Maybe redesign pipeline?",
+    "description": "No scope.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-706",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Bug",
+    "status": "Duplicate",
+    "created_date": "2025-10-22",
+    "updated_date": "2025-10-23",
+    "linked_pr": null,
+    "summary": "409 on convert",
+    "description": "Same as CRM-198.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-707",
+    "sub_project": "Billing",
+    "issue_type": "Task",
+    "status": "Won't Fix",
+    "created_date": "2025-04-10",
+    "updated_date": "2025-04-12",
+    "linked_pr": null,
+    "summary": "Investigate slowness billing",
+    "description": "No metrics attached.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-708",
+    "sub_project": "Web_UI",
+    "issue_type": "Task",
+    "status": "Cancelled",
+    "created_date": "2025-03-01",
+    "updated_date": "2025-03-05",
+    "linked_pr": null,
+    "summary": "Fix UI",
+    "description": "",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-709",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Won't Fix",
+    "created_date": "2025-02-14",
+    "updated_date": "2025-02-20",
+    "linked_pr": null,
+    "summary": "Support fax-based lead convert",
+    "description": "Out of scope for digital CRM.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-710",
+    "sub_project": "Billing",
+    "issue_type": "Bug",
+    "status": "Duplicate",
+    "created_date": "2025-11-11",
+    "updated_date": "2025-11-12",
+    "linked_pr": null,
+    "summary": "Finance gate broken",
+    "description": "Duplicate of BILL-088 implementation question.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-711",
+    "sub_project": "Web_UI",
+    "issue_type": "Task",
+    "status": "Won't Fix",
+    "created_date": "2025-01-08",
+    "updated_date": "2025-01-09",
+    "linked_pr": null,
+    "summary": "Investigate slowness dashboard",
+    "description": "",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-712",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Epic",
+    "status": "Cancelled",
+    "created_date": "2025-06-30",
+    "updated_date": "2025-07-01",
+    "linked_pr": null,
+    "summary": "AI auto-convert all leads",
+    "description": "Rejected by governance.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-713",
+    "sub_project": "Billing",
+    "issue_type": "Task",
+    "status": "Won't Fix",
+    "created_date": "2025-08-30",
+    "updated_date": "2025-09-01",
+    "linked_pr": null,
+    "summary": "Investigate slowness",
+    "description": "",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-714",
+    "sub_project": "Web_UI",
+    "issue_type": "Bug",
+    "status": "Duplicate",
+    "created_date": "2025-12-01",
+    "updated_date": "2025-12-01",
+    "linked_pr": null,
+    "summary": "Tax ID validation",
+    "description": "Dup CRM-312.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-715",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Task",
+    "status": "Cancelled",
+    "created_date": "2025-10-01",
+    "updated_date": "2025-10-03",
+    "linked_pr": null,
+    "summary": "Document /api/v1/leads/convert",
+    "description": "v1 retired.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-716",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Won't Fix",
+    "created_date": "2025-07-15",
+    "updated_date": "2025-07-16",
+    "linked_pr": null,
+    "summary": "Revert threshold to 25000",
+    "description": "Finance rejected rollback.",
+    "acceptance_criteria": [],
+    "comments": [
+      "See CRM-601"
+    ]
+  },
+  {
+    "ticket_id": "CRM-717",
+    "sub_project": "Web_UI",
+    "issue_type": "Task",
+    "status": "Won't Fix",
+    "created_date": "2025-11-30",
+    "updated_date": "2025-12-01",
+    "linked_pr": null,
+    "summary": "Investigate slowness invoice page",
+    "description": "",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-801",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-10-01",
+    "updated_date": "2025-10-20",
+    "linked_pr": "crm-email-api#12",
+    "summary": "Batch send marketing emails to lead segments",
+    "description": "Unrelated to lead convert; uses marketing_leads table.",
+    "acceptance_criteria": [
+      "POST /api/v1/campaigns/{id}/send batches to segment",
+      "Does not call deals convert"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-802",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-10-22",
+    "updated_date": "2025-10-25",
+    "linked_pr": "crm-email-api#15",
+    "summary": "Unsubscribe link 404 on winter template",
+    "description": "CAN-SPAM compliance issue.",
+    "acceptance_criteria": [
+      "Unsubscribe returns 200 and records preference"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-803",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Epic",
+    "status": "In Progress",
+    "created_date": "2025-11-01",
+    "updated_date": "2025-12-10",
+    "linked_pr": null,
+    "summary": "AB test subject lines for nurture drip",
+    "description": "Marketing experimentation.",
+    "acceptance_criteria": [
+      "Variant assignment stored on contact"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-804",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-09-05",
+    "updated_date": "2025-09-18",
+    "linked_pr": "crm-email-api#8",
+    "summary": "Track email open pixels",
+    "description": "Analytics for campaigns.",
+    "acceptance_criteria": [
+      "GET /track/open/{token} records open event"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-805",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Task",
+    "status": "Cancelled",
+    "created_date": "2025-08-01",
+    "updated_date": "2025-08-02",
+    "linked_pr": null,
+    "summary": "Integrate convert flow into campaign CTA",
+    "description": "Descoped \u2014 sales owns convert in deals-api.",
+    "acceptance_criteria": [],
+    "comments": [
+      "Not part of Email_Campaigns boundary"
+    ]
+  },
+  {
+    "ticket_id": "CRM-806",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Bug",
+    "status": "Won't Fix",
+    "created_date": "2025-07-10",
+    "updated_date": "2025-07-12",
+    "linked_pr": null,
+    "summary": "Investigate slowness send grid",
+    "description": null,
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-807",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-01",
+    "updated_date": "2025-12-08",
+    "linked_pr": "crm-email-ui#4",
+    "summary": "Campaign calendar UI",
+    "description": "Marketing ops scheduling.",
+    "acceptance_criteria": [
+      "/campaigns/calendar month view"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-808",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Task",
+    "status": "Duplicate",
+    "created_date": "2025-06-15",
+    "updated_date": "2025-06-16",
+    "linked_pr": null,
+    "summary": "Add open tracking",
+    "description": "Dup CRM-804.",
+    "acceptance_criteria": [],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-809",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-05-01",
+    "updated_date": "2025-05-15",
+    "linked_pr": "crm-email-api#2",
+    "summary": "Import Mailchimp lists",
+    "description": "One-time migration tool.",
+    "acceptance_criteria": [
+      "CSV import creates marketing contacts not sales leads"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-810",
+    "sub_project": "Email_Campaigns",
+    "issue_type": "Bug",
+    "status": "Done",
+    "created_date": "2025-11-20",
+    "updated_date": "2025-11-28",
+    "linked_pr": "crm-email-api#20",
+    "summary": "Timezone off-by-one on scheduled sends",
+    "description": "DST bug in scheduler.",
+    "acceptance_criteria": [
+      "Scheduled sends use account timezone"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-502",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "In Progress",
+    "created_date": "2025-12-10",
+    "updated_date": "2025-12-16",
+    "linked_pr": null,
+    "summary": "GET /api/v2/invoices/{id} BFF detail for invoice drill-down",
+    "description": "Wire invoice detail drawer on finance page.",
+    "acceptance_criteria": [
+      "Proxies GET /internal/v1/invoices/{id}",
+      "404 when missing"
+    ],
+    "comments": [
+      "Blocked on design review"
+    ]
+  },
+  {
+    "ticket_id": "CRM-536",
+    "sub_project": "Web_UI",
+    "issue_type": "Story",
+    "status": "In Progress",
+    "created_date": "2025-12-12",
+    "updated_date": "2025-12-16",
+    "linked_pr": null,
+    "summary": "Lead create form on /leads/new",
+    "description": "Surface POST /api/v2/leads in UI.",
+    "acceptance_criteria": [
+      "Form posts name, company, email, source"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-112",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-15",
+    "updated_date": "2025-11-20",
+    "linked_pr": "crm-billing-service#72",
+    "summary": "Credit notes against invoices",
+    "description": "POST /internal/v1/credit-notes.",
+    "acceptance_criteria": [
+      "404 if invoice id unknown",
+      "Returns creditNoteId"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "BILL-115",
+    "sub_project": "Billing",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-11-18",
+    "updated_date": "2025-11-22",
+    "linked_pr": "crm-billing-service#74",
+    "summary": "Account usage metering stub",
+    "description": "GET /internal/v1/usage/{account_id}.",
+    "acceptance_criteria": [
+      "Returns apiCalls storageGb overageUsd for period"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-451",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-03",
+    "updated_date": "2025-12-07",
+    "linked_pr": "crm-deals-api#199",
+    "summary": "GET /api/v2/contacts/{id}",
+    "description": "Single contact fetch.",
+    "acceptance_criteria": [
+      "404 CONTACT_NOT_FOUND when missing"
+    ],
+    "comments": []
+  },
+  {
+    "ticket_id": "CRM-503",
+    "sub_project": "Leads_Deals",
+    "issue_type": "Story",
+    "status": "Done",
+    "created_date": "2025-12-06",
+    "updated_date": "2025-12-09",
+    "linked_pr": "crm-deals-api#206",
+    "summary": "BFF approve invoice endpoint",
+    "description": "POST /api/v2/invoices/{id}/approve.",
+    "acceptance_criteria": [
+      "Returns updated invoice json from billing"
+    ],
+    "comments": []
+  }
+]

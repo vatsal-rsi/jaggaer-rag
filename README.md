@@ -45,5 +45,7 @@ See [REPOSITORY_TREES.md](./REPOSITORY_TREES.md).
 
 ## API & UI surface
 
+- **98 synthetic Jira tickets** for RAG noise/supersession tests — [jira_tickets.json](./jira_tickets.json)
+- **Internal docs (Confluence/GDrive style)** — [docs/](./docs/) (architecture, stale billing policy, QA standards, noisy meeting notes)
 - **38 HTTP endpoints** across deals + billing — see [API_CATALOG.md](./API_CATALOG.md)
 - **11 UI routes** including dashboard, leads, deals pipeline, accounts, contacts, tasks, invoices, settings

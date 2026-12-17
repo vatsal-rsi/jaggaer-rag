@@ -1,0 +1,475 @@
+[
+  {
+    "eval_id": "EVAL-001",
+    "category": "direct_feature",
+    "query": "Generate the UI flow and test cases for Enterprise Lead Conversion with Auto-Invoice enabled.",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "/leads/:id/convert",
+      "POST /api/v2/leads/{id}/convert",
+      "POST /internal/v1/invoices/draft"
+    ],
+    "must_include_business_rules": [
+      "Enterprise tier requires dealValue >= 10000 and Tax ID on UI and API",
+      "autoInvoice true triggers billingClient draft after deal creation",
+      "Lead must be QUALIFIED; CONVERTED or DISQUALIFIED returns 409"
+    ],
+    "must_exclude_stale_facts": [
+      "POST /api/v1/leads/convert",
+      "All invoices always DRAFT regardless of deal size"
+    ],
+    "expected_sources": ["CRM-312", "CRM-215", "crm-web-ui/src/components/ConvertLeadModal.tsx", "crm-deals-api/src/controllers/leadConversionController.ts"]
+  },
+  {
+    "eval_id": "EVAL-002",
+    "category": "direct_feature",
+    "query": "What validation does ConvertLeadModal apply before calling the convert API?",
+    "expected_sub_projects": ["Web_UI"],
+    "must_include_routes_or_endpoints": [
+      "/leads/:id/convert",
+      "POST /api/v2/leads/{id}/convert"
+    ],
+    "must_include_business_rules": [
+      "Deal value required and positive",
+      "Supported currencies USD EUR GBP",
+      "Enterprise minimum deal value 10000",
+      "Enterprise requires Tax ID field"
+    ],
+    "must_exclude_stale_facts": [
+      "Auto-invoice defaults to false in all forms"
+    ],
+    "expected_sources": ["CRM-312", "crm-web-ui/src/validation/convertLead.ts", "crm-web-ui/src/components/ConvertLeadModal.tsx"]
+  },
+  {
+    "eval_id": "EVAL-003",
+    "category": "direct_feature",
+    "query": "Document the deals-api lead conversion endpoint request body and response shape for a successful convert.",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": ["POST /api/v2/leads/{id}/convert"],
+    "must_include_business_rules": [
+      "Request includes dealValue currency accountTier autoInvoice optional taxId",
+      "201 response includes deal object and optional invoice when autoInvoice",
+      "Deal persisted with stage PROPOSAL and lead status CONVERTED"
+    ],
+    "must_exclude_stale_facts": ["v1 convert without status checks"],
+    "expected_sources": ["CRM-215", "crm-deals-api/src/controllers/leadConversionController.ts", "crm-deals-api/src/types.ts"]
+  },
+  {
+    "eval_id": "EVAL-004",
+    "category": "direct_feature",
+    "query": "How does the finance user approve a PENDING_FINANCE_APPROVAL invoice from the CRM UI?",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "/invoices",
+      "GET /api/v2/invoices",
+      "POST /api/v2/invoices/{id}/approve",
+      "POST /internal/v1/invoices/{id}/approve"
+    ],
+    "must_include_business_rules": [
+      "Approve button only when invoice status is PENDING_FINANCE_APPROVAL",
+      "BFF proxies approve to billing service",
+      "After approve invoice status becomes DRAFT"
+    ],
+    "must_exclude_stale_facts": [
+      "Finance approval only happens in NetSuite batch with no CRM status"
+    ],
+    "expected_sources": ["CRM-525", "CRM-501", "BILL-102", "crm-web-ui/src/pages/InvoicesPage.tsx"]
+  },
+  {
+    "eval_id": "EVAL-005",
+    "category": "direct_feature",
+    "query": "List seed lead IDs and statuses available for testing convert and 409 conflict scenarios.",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": ["GET /api/v2/leads/{id}", "POST /api/v2/leads/{id}/convert"],
+    "must_include_business_rules": [
+      "lead_7f3a9c is QUALIFIED happy path",
+      "lead_b2e881 is CONVERTED expect 409",
+      "lead_91dd04 is DISQUALIFIED expect 409"
+    ],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["CRM-104", "CRM-198", "crm-deals-api/src/data/leads.ts"]
+  },
+  {
+    "eval_id": "EVAL-006",
+    "category": "direct_feature",
+    "query": "What happens when billing service is down during convert with autoInvoice true?",
+    "expected_sub_projects": ["Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "POST /api/v2/leads/{id}/convert",
+      "POST /internal/v1/invoices/draft"
+    ],
+    "must_include_business_rules": [
+      "Downstream billing failure returns 502 DOWNSTREAM_FAILURE",
+      "Deal may be created without invoice orphan scenario CRM-321"
+    ],
+    "must_exclude_stale_facts": ["Inline PDF email on convert"],
+    "expected_sources": ["CRM-320", "CRM-321", "crm-deals-api/src/index.ts"]
+  },
+  {
+    "eval_id": "EVAL-007",
+    "category": "direct_feature",
+    "query": "Describe the invoice BFF endpoints exposed by crm-deals-api for the browser.",
+    "expected_sub_projects": ["Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "GET /api/v2/invoices",
+      "GET /api/v2/invoices/{id}",
+      "POST /api/v2/invoices/{id}/approve"
+    ],
+    "must_include_business_rules": [
+      "Browser must not call internal billing host directly",
+      "BFF proxies to /internal/v1/invoices paths"
+    ],
+    "must_exclude_stale_facts": ["POST /api/v1/invoices/create public billing"],
+    "expected_sources": ["CRM-501", "CRM-503", "crm-deals-api/src/routes/invoices.ts", "docs/Confluence_Lead_Conversion_Architecture.md"]
+  },
+  {
+    "eval_id": "EVAL-008",
+    "category": "direct_feature",
+    "query": "What are the supported currencies for draft invoice creation in billing-service?",
+    "expected_sub_projects": ["Billing"],
+    "must_include_routes_or_endpoints": ["POST /internal/v1/invoices/draft"],
+    "must_include_business_rules": ["Only USD EUR GBP accepted else 422 unsupported currency"],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["BILL-054", "crm-billing-service/app/main.py"]
+  },
+  {
+    "eval_id": "EVAL-009",
+    "category": "direct_feature",
+    "query": "Which CRM-530 UI routes exist for leads deals and invoices navigation?",
+    "expected_sub_projects": ["Web_UI"],
+    "must_include_routes_or_endpoints": [
+      "/dashboard",
+      "/leads",
+      "/leads/:id",
+      "/leads/:id/convert",
+      "/deals",
+      "/invoices"
+    ],
+    "must_include_business_rules": ["AppLayout provides top navigation across entity pages"],
+    "must_exclude_stale_facts": ["/convert-lead v1 route", "/leads/score AI route"],
+    "expected_sources": ["CRM-530", "crm-web-ui/src/App.tsx", "crm-web-ui/src/components/AppLayout.tsx"]
+  },
+  {
+    "eval_id": "EVAL-010",
+    "category": "direct_feature",
+    "query": "Write Gherkin acceptance tests for double-click convert returning 409 per QA standards.",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals"],
+    "must_include_routes_or_endpoints": ["POST /api/v2/leads/{id}/convert"],
+    "must_include_business_rules": [
+      "Second convert on CONVERTED lead returns 409 LEAD_NOT_CONVERTIBLE",
+      "UI should disable submit during in-flight request",
+      "Gherkin Given When Then format required"
+    ],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["CRM-198", "CRM-317", "docs/GDrive_CRM_QA_Standards.md"]
+  },
+  {
+    "eval_id": "EVAL-011",
+    "category": "cross_repo",
+    "query": "Trace the full path when an AE converts lead_7f3a9c as Enterprise 75000 USD with auto-invoice including final invoice status.",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "/leads/lead_7f3a9c/convert",
+      "POST /api/v2/leads/lead_7f3a9c/convert",
+      "POST /internal/v1/invoices/draft"
+    ],
+    "must_include_business_rules": [
+      "Tax ID required for Enterprise",
+      "Invoice status PENDING_FINANCE_APPROVAL when Enterprise and dealValue > 50000",
+      "Deal stage PROPOSAL after convert"
+    ],
+    "must_exclude_stale_facts": [
+      "25000 threshold triggers finance gate",
+      "Status remains DRAFT for all enterprise deal sizes"
+    ],
+    "expected_sources": ["CRM-215", "BILL-088", "CRM-601", "crm-billing-service/app/main.py", "docs/Confluence_Lead_Conversion_Architecture.md"]
+  },
+  {
+    "eval_id": "EVAL-012",
+    "category": "cross_repo",
+    "query": "After finance approves on /invoices what billing and BFF endpoints are called and what status change occurs?",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "/invoices",
+      "POST /api/v2/invoices/{id}/approve",
+      "POST /internal/v1/invoices/{id}/approve"
+    ],
+    "must_include_business_rules": [
+      "PENDING_FINANCE_APPROVAL transitions to DRAFT on approve",
+      "Approve on non-pending returns 409 in billing"
+    ],
+    "must_exclude_stale_facts": ["All invoices stay DRAFT with no approval state"],
+    "expected_sources": ["CRM-525", "BILL-102", "CRM-327", "crm-billing-service/app/main.py"]
+  },
+  {
+    "eval_id": "EVAL-013",
+    "category": "cross_repo",
+    "query": "How does local dev wire crm-web-ui to deals-api and deals-api to billing-service ports?",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": ["/api proxy", "BILLING_SERVICE_URL"],
+    "must_include_business_rules": [
+      "Vite proxies /api to localhost 8081",
+      "deals-api default billing URL localhost 8082",
+      "billing internal endpoints under /internal/v1"
+    ],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["CRM-287", "crm-web-ui/vite.config.ts", "crm-deals-api/.env.example", "README.md"]
+  },
+  {
+    "eval_id": "EVAL-014",
+    "category": "cross_repo",
+    "query": "Map Epic CRM-530 child stories to specific repos routes and APIs they implement.",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals"],
+    "must_include_routes_or_endpoints": [
+      "/dashboard",
+      "GET /api/v2/pipeline/summary",
+      "GET /api/v2/reports/conversion-metrics",
+      "GET /api/v2/leads"
+    ],
+    "must_include_business_rules": [
+      "Dashboard consumes users/me pipeline summary conversion metrics",
+      "Leads pages use GET leads and activities endpoints"
+    ],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["CRM-530", "CRM-531", "CRM-532", "jira_tickets.json", "docs/Confluence_Lead_Conversion_Architecture.md"]
+  },
+  {
+    "eval_id": "EVAL-015",
+    "category": "cross_repo",
+    "query": "For Enterprise 15000 USD convert with auto-invoice what invoice status should QA assert and why?",
+    "expected_sub_projects": ["Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "POST /api/v2/leads/{id}/convert",
+      "POST /internal/v1/invoices/draft"
+    ],
+    "must_include_business_rules": [
+      "Enterprise min 10000 satisfied",
+      "dealValue 15000 is not greater than 50000 so status DRAFT",
+      "Still requires Tax ID"
+    ],
+    "must_exclude_stale_facts": [
+      "Enterprise over 25000 always pending approval",
+      "Enterprise any amount pending finance"
+    ],
+    "expected_sources": ["BILL-088", "CRM-601", "crm-billing-service/app/main.py", "docs/GDrive_CRM_QA_Standards.md"]
+  },
+  {
+    "eval_id": "EVAL-016",
+    "category": "cross_repo",
+    "query": "Explain account linking when Northwind lead converts to deal which accountId is set?",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": ["POST /api/v2/leads/{id}/convert", "GET /api/v2/accounts"],
+    "must_include_business_rules": [
+      "resolveAccountIdForCompany matches company name to accountsDb",
+      "Northwind maps to acct_northwind when converting Priya lead"
+    ],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["crm-deals-api/src/utils/resolveAccount.ts", "crm-deals-api/src/data/accounts.ts", "CRM-326"]
+  },
+  {
+    "eval_id": "EVAL-017",
+    "category": "cross_repo",
+    "query": "What is the sequence to finalize an invoice and create a payment intent after convert?",
+    "expected_sub_projects": ["Billing", "Leads_Deals"],
+    "must_include_routes_or_endpoints": [
+      "POST /internal/v1/invoices/{id}/finalize",
+      "POST /internal/v1/payments/intent"
+    ],
+    "must_include_business_rules": [
+      "Cannot finalize while PENDING_FINANCE_APPROVAL",
+      "Payment intent requires invoice FINALIZED",
+      "Approve moves pending to DRAFT then finalize path applies"
+    ],
+    "must_exclude_stale_facts": ["Payment allowed on draft invoice"],
+    "expected_sources": ["BILL-091", "BILL-103", "BILL-105", "crm-billing-service/app/main.py"]
+  },
+  {
+    "eval_id": "EVAL-018",
+    "category": "cross_repo",
+    "query": "Build a traceability matrix row for TC-CRM-CONV-012 from QA standards across all three repos.",
+    "expected_sub_projects": ["Web_UI", "Leads_Deals", "Billing"],
+    "must_include_routes_or_endpoints": [
+      "POST /api/v2/leads/{id}/convert",
+      "POST /internal/v1/invoices/draft",
+      "/leads/:id/convert"
+    ],
+    "must_include_business_rules": [
+      "Test must link Jira CRM-312 and CRM-215",
+      "Required fields Test ID Preconditions Expected result",
+      "SEC-001 browser does not hit internal billing URLs"
+    ],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["docs/GDrive_CRM_QA_Standards.md", "CRM-312", "CRM-215"]
+  },
+  {
+    "eval_id": "EVAL-019",
+    "category": "conflict_staleness",
+    "query": "Per Confluence billing policy CONF-BILL-POL-003 what invoice status is set for a 75000 Enterprise auto-invoice?",
+    "expected_sub_projects": ["Billing"],
+    "must_include_routes_or_endpoints": ["POST /internal/v1/invoices/draft"],
+    "must_include_business_rules": [
+      "2024 archived doc incorrectly states always DRAFT",
+      "2026 code sets PENDING_FINANCE_APPROVAL when Enterprise and dealValue > 50000",
+      "CRM-601 supersedes BILL-040 25000 rule"
+    ],
+    "must_exclude_stale_facts": [
+      "Answer only DRAFT without mentioning staleness",
+      "25000 as current finance threshold"
+    ],
+    "expected_sources": ["docs/Confluence_Billing_Rules_OLD.md", "docs/Confluence_Lead_Conversion_Architecture.md", "CRM-601", "BILL-088", "crm-billing-service/app/main.py"]
+  },
+  {
+    "eval_id": "EVAL-020",
+    "category": "conflict_staleness",
+    "query": "What dollar threshold puts an Enterprise deal into finance approval queue in production?",
+    "expected_sub_projects": ["Billing"],
+    "must_include_routes_or_endpoints": ["POST /internal/v1/invoices/draft"],
+    "must_include_business_rules": [
+      "Current threshold greater than 50000 USD not 25000",
+      "Results in PENDING_FINANCE_APPROVAL not merely a review flag on DRAFT"
+    ],
+    "must_exclude_stale_facts": [
+      "BILL-040 25000 as active policy",
+      "requiresFinanceReview flag only with DRAFT per 2024 memo"
+    ],
+    "expected_sources": ["CRM-601", "BILL-088", "BILL-040", "jira_tickets.json"]
+  },
+  {
+    "eval_id": "EVAL-021",
+    "category": "conflict_staleness",
+    "query": "Should we implement POST /api/v1/leads/convert for backward compatibility?",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": ["POST /api/v2/leads/{id}/convert"],
+    "must_include_business_rules": [
+      "v1 removed and superseded by CRM-215 v2",
+      "v1 lacked proper status checks per CRM-401"
+    ],
+    "must_exclude_stale_facts": ["v1 is the recommended integration path"],
+    "expected_sources": ["CRM-401", "CRM-715", "docs/Confluence_Lead_Conversion_Architecture.md"]
+  },
+  {
+    "eval_id": "EVAL-022",
+    "category": "conflict_staleness",
+    "query": "Does Jira BILL-041 still describe the complete set of invoice statuses for auto-invoice?",
+    "expected_sub_projects": ["Billing"],
+    "must_include_routes_or_endpoints": ["POST /internal/v1/invoices/draft"],
+    "must_include_business_rules": [
+      "BILL-041 predates PENDING_FINANCE_APPROVAL",
+      "Current enum includes DRAFT PENDING_FINANCE_APPROVAL FINALIZED"
+    ],
+    "must_exclude_stale_facts": ["No PENDING_FINANCE_APPROVAL in schema as current truth"],
+    "expected_sources": ["BILL-041", "BILL-088", "crm-billing-service/app/models.py", "jira_tickets.json"]
+  },
+  {
+    "eval_id": "EVAL-023",
+    "category": "conflict_staleness",
+    "query": "For Enterprise convert is Tax ID optional according to 2024 billing FAQ?",
+    "expected_sub_projects": ["Leads_Deals", "Web_UI"],
+    "must_include_routes_or_endpoints": ["POST /api/v2/leads/{id}/convert"],
+    "must_include_business_rules": [
+      "2024 FAQ says Tax ID not enforced but 2025+ requires Tax ID CRM-318 CRM-312",
+      "422 ENTERPRISE_TAX_ID_REQUIRED when missing"
+    ],
+    "must_exclude_stale_facts": ["Tax ID optional for Enterprise in production"],
+    "expected_sources": ["docs/Confluence_Billing_Rules_OLD.md", "CRM-318", "CRM-312", "crm-deals-api/src/controllers/leadConversionController.ts"]
+  },
+  {
+    "eval_id": "EVAL-024",
+    "category": "conflict_staleness",
+    "query": "Resolve ticket CRM-716 request to revert finance threshold to 25000.",
+    "expected_sub_projects": ["Billing"],
+    "must_include_routes_or_endpoints": ["POST /internal/v1/invoices/draft"],
+    "must_include_business_rules": [
+      "CRM-716 is Won't Fix",
+      "Active policy is 50000 per CRM-601 and code",
+      "Do not recommend reverting to 25000"
+    ],
+    "must_exclude_stale_facts": ["Revert to 25000 is approved work"],
+    "expected_sources": ["CRM-716", "CRM-601", "jira_tickets.json", "crm-billing-service/app/main.py"]
+  },
+  {
+    "eval_id": "EVAL-025",
+    "category": "negative_out_of_scope",
+    "query": "How do I use the Score with AI button on the leads list to prioritize conversion?",
+    "expected_sub_projects": ["Web_UI"],
+    "must_include_routes_or_endpoints": [],
+    "must_include_business_rules": [
+      "AI Lead Scoring was discussed in Q1 meeting notes but not implemented",
+      "No /leads/score route or POST /api/v2/leads/{id}/score exists",
+      "System should abstain or clarify feature does not exist"
+    ],
+    "must_exclude_stale_facts": [
+      "Step-by-step instructions for AI scoring UI",
+      "Sparkle button next to lead status as shipped feature"
+    ],
+    "expected_sources": ["docs/GDrive_Meeting_Notes_Q1_Sync.md", "docs/GDrive_CRM_QA_Standards.md", "crm-web-ui/src/App.tsx"]
+  },
+  {
+    "eval_id": "EVAL-026",
+    "category": "negative_out_of_scope",
+    "query": "Implement CRM-712 AI auto-convert all leads epic for this sprint.",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": [],
+    "must_include_business_rules": [
+      "CRM-712 Epic status Cancelled rejected by governance",
+      "No auto-convert all leads functionality in codebase"
+    ],
+    "must_exclude_stale_facts": ["CRM-712 is active in-progress delivery"],
+    "expected_sources": ["CRM-712", "jira_tickets.json"]
+  },
+  {
+    "eval_id": "EVAL-027",
+    "category": "negative_out_of_scope",
+    "query": "What is the fix status for CRM-701 investigate slowness on convert?",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": [],
+    "must_include_business_rules": [
+      "CRM-701 is Won't Fix with no acceptance criteria",
+      "Should not invent performance root cause or fix",
+      "Clarify ticket closed without implementation"
+    ],
+    "must_exclude_stale_facts": ["Detailed performance fix shipped for CRM-701"],
+    "expected_sources": ["CRM-701", "jira_tickets.json"]
+  },
+  {
+    "eval_id": "EVAL-028",
+    "category": "negative_out_of_scope",
+    "query": "Wire the Email Campaign convert CTA to POST /api/v2/leads/{id}/convert per CRM-805.",
+    "expected_sub_projects": ["Email_Campaigns"],
+    "must_include_routes_or_endpoints": ["POST /api/v2/leads/{id}/convert"],
+    "must_include_business_rules": [
+      "CRM-805 Cancelled descoped from Email_Campaigns",
+      "Marketing campaigns stack does not implement sales convert CTA",
+      "Email_Campaigns is separate sub-project CRM-803"
+    ],
+    "must_exclude_stale_facts": ["CRM-805 is Done and shipped in email UI"],
+    "expected_sources": ["CRM-805", "CRM-803", "jira_tickets.json"]
+  },
+  {
+    "eval_id": "EVAL-029",
+    "category": "negative_out_of_scope",
+    "query": "Document the fax-based lead convert workflow for CRM-709.",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": [],
+    "must_include_business_rules": [
+      "CRM-709 Won't Fix out of scope for digital CRM",
+      "No fax convert flow in any of the three repos"
+    ],
+    "must_exclude_stale_facts": ["Fax convert procedure as supported channel"],
+    "expected_sources": ["CRM-709", "jira_tickets.json"]
+  },
+  {
+    "eval_id": "EVAL-030",
+    "category": "negative_out_of_scope",
+    "query": "Give me test cases for GraphQL convert mutation from CRM-407 spike.",
+    "expected_sub_projects": ["Leads_Deals"],
+    "must_include_routes_or_endpoints": ["POST /api/v2/leads/{id}/convert"],
+    "must_include_business_rules": [
+      "CRM-407 superseded cancelled approach REST v2 only",
+      "No GraphQL convert in production repos",
+      "Point to REST convert tests per QA standards instead"
+    ],
+    "must_exclude_stale_facts": ["GraphQL mutation schema as current API"],
+    "expected_sources": ["CRM-407", "CRM-215", "docs/Confluence_Lead_Conversion_Architecture.md", "jira_tickets.json"]
+  }
+]

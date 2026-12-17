@@ -47,5 +47,6 @@ See [REPOSITORY_TREES.md](./REPOSITORY_TREES.md).
 
 - **98 synthetic Jira tickets** for RAG noise/supersession tests — [jira_tickets.json](./jira_tickets.json)
 - **Internal docs (Confluence/GDrive style)** — [docs/](./docs/) (architecture, stale billing policy, QA standards, noisy meeting notes)
+- **Golden eval dataset (30 queries)** — [golden_eval_dataset.json](./golden_eval_dataset.json)
 - **38 HTTP endpoints** across deals + billing — see [API_CATALOG.md](./API_CATALOG.md)
 - **11 UI routes** including dashboard, leads, deals pipeline, accounts, contacts, tasks, invoices, settings

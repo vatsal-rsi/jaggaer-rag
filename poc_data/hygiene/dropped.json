@@ -1,0 +1,998 @@
+[
+  {
+    "artifact_id": "CRM-401",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); Superseded by CRM-215 and references deprecated v1 API workflow",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "leads",
+      "deprecated-api",
+      "conversion"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/api/v1/leads/convert",
+      "/api/v2/leads/{id}/convert"
+    ],
+    "relevance_score": 1,
+    "clean_summary": "The legacy v1 lead conversion endpoint accepted any lead status without validation. This workflow has been deprecated in favor of the v2 lead conversion flow.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-401",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-03-10",
+      "updated_date": "2024-03-25",
+      "linked_pr": null,
+      "summary": "[v1] POST /api/v1/leads/convert without status checks",
+      "description": "Legacy convert accepted any lead status; deprecated by v2 flow.",
+      "acceptance_criteria": [
+        "v1 endpoint removed Q4 2025 — use POST /api/v2/leads/{id}/convert"
+      ],
+      "comments": [
+        "SUPERSEDED by CRM-215 — do not implement"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-402",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); The feature and endpoint have been superseded and removed in favor of a newer route.",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "lead-conversion",
+      "deprecated-ui"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/convert-lead",
+      "/v1/",
+      "/leads/:id/convert"
+    ],
+    "relevance_score": 1,
+    "clean_summary": "This ticket describes the old single-page convert form at /convert-lead which posted to the v1 API. The route has been deprecated and removed in favor of an updated endpoint.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-402",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-04-02",
+      "updated_date": "2024-04-18",
+      "linked_pr": null,
+      "summary": "[v1] Single-page convert form at /convert-lead",
+      "description": "Old UI posted to v1 API without tier or tax validation.",
+      "acceptance_criteria": [
+        "Route removed in CRM-312"
+      ],
+      "comments": [
+        "SUPERSEDED — see /leads/:id/convert"
+      ]
+    }
+  },
+  {
+    "artifact_id": "BILL-040",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 2 (threshold 2)",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "finance_gate",
+      "deal_value",
+      "approval_workflow"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 2,
+    "clean_summary": "Establishes a finance approval gate for deals exceeding 25,000. This threshold has since been superseded by subsequent policies raising the limit.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-040",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-05-12",
+      "updated_date": "2024-06-01",
+      "linked_pr": null,
+      "summary": "[2024] Enterprise finance gate at dealValue > 25000",
+      "description": "Original threshold from 2024 policy memo.",
+      "acceptance_criteria": [
+        "Set PENDING_FINANCE_APPROVAL when > 25000"
+      ],
+      "comments": [
+        "REPLACED — BILL-088 and CRM-601 raised threshold to 50000 effective 2026-01-01"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-403",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 2 (threshold 2)",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "invoice_email",
+      "deals_api",
+      "sync_conversion"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/v1/",
+      "CRM-187"
+    ],
+    "relevance_score": 2,
+    "clean_summary": "This story describes synchronous invoice email sending upon deal conversion using monolithic billing in the deals-api process. However, this approach is superseded by the crm-billing-service per CRM-187.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-403",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-06-15",
+      "updated_date": "2024-07-01",
+      "linked_pr": null,
+      "summary": "[v1] Synchronous invoice email on convert",
+      "description": "Monolithic billing in deals-api process.",
+      "acceptance_criteria": [
+        "Send PDF email inline"
+      ],
+      "comments": [
+        "SUPERSEDED — autoInvoice calls crm-billing-service per CRM-187"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-405",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); Superseded by CRM-312 where the product now defaults to true.",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "auto-invoice",
+      "form-defaults",
+      "ux-study"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "The requirement to default the auto-invoice checkbox to false was superseded by a subsequent decision. Product behavior now defaults the checkbox to true per CRM-312.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-405",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-08-01",
+      "updated_date": "2024-08-20",
+      "linked_pr": null,
+      "summary": "Auto-invoice checkbox defaults to false",
+      "description": "2024 UX study preferred opt-in.",
+      "acceptance_criteria": [
+        "Default autoInvoice false in form"
+      ],
+      "comments": [
+        "SUPERSEDED — product now defaults true per CRM-312 AC"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-406",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); Superseded by CRM-319 with an updated minimum deal value.",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "commercial_policy",
+      "enterprise_deal"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/v1/",
+      "CRM-319"
+    ],
+    "relevance_score": 1,
+    "clean_summary": "This story outlines the previous commercial policy setting the minimum enterprise deal to 5000 USD. It has been superseded by CRM-319.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-406",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-09-10",
+      "updated_date": "2024-09-30",
+      "linked_pr": null,
+      "summary": "[v1] Minimum Enterprise deal 5000 USD",
+      "description": "Old commercial policy.",
+      "acceptance_criteria": [
+        "Enterprise min 5000"
+      ],
+      "comments": [
+        "SUPERSEDED — minimum 10000 in CRM-319"
+      ]
+    }
+  },
+  {
+    "artifact_id": "BILL-041",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); Superseded by BILL-088",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "draft-invoice",
+      "invoice-status"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This story tracked the implementation where draft invoice statuses remained DRAFT without a PENDING_FINANCE_APPROVAL state. The ticket has been superseded by BILL-088 and is obsolete.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-041",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-10-05",
+      "updated_date": "2024-10-20",
+      "linked_pr": null,
+      "summary": "Draft invoice status always DRAFT",
+      "description": "Pre-dates finance approval workflow.",
+      "acceptance_criteria": [
+        "No PENDING_FINANCE_APPROVAL state"
+      ],
+      "comments": [
+        "SUPERSEDED by BILL-088"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-407",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); Spike resulted in cancelled approach and team stayed with REST v2.",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "GraphQL",
+      "Spike",
+      "REST"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket explored a GraphQL conversion mutation via a spike. The team ultimately decided to cancel the approach and remain on REST.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-407",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Task",
+      "status": "Done",
+      "created_date": "2024-11-01",
+      "updated_date": "2024-11-15",
+      "linked_pr": null,
+      "summary": "[SPIKE] GraphQL convert mutation",
+      "description": "Explored GraphQL gateway; team stayed REST.",
+      "acceptance_criteria": [
+        "Prototype in branch graphql-spike"
+      ],
+      "comments": [
+        "Cancelled approach — REST v2 only"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-408",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 2 (threshold 2)",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "angular",
+      "convert_widget",
+      "legacy_stack"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 2,
+    "clean_summary": "This ticket describes a legacy experiment to embed an Angular convert widget which was later superseded by a React component. It is retained for historical context regarding the UI migration.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-408",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-12-01",
+      "updated_date": "2024-12-15",
+      "linked_pr": null,
+      "summary": "Use Angular convert widget",
+      "description": "Legacy stack experiment.",
+      "acceptance_criteria": [
+        "Embed angular element"
+      ],
+      "comments": [
+        "SUPERSEDED — React ConvertLeadModal.tsx"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-701",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2); Ticket status is Won't Fix and contains no actionable requirements or valuable technical details.",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "performance",
+      "lead-conversion"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "The ticket investigated reported slowness during the lead conversion process. It was ultimately closed as Won't Fix due to insufficient data.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-701",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Task",
+      "status": "Won't Fix",
+      "created_date": "2025-06-01",
+      "updated_date": "2025-06-15",
+      "linked_pr": null,
+      "summary": "Investigate slowness",
+      "description": "Users said convert feels slow sometimes.",
+      "acceptance_criteria": [],
+      "comments": [
+        "Insufficient data"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-702",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Duplicate; low relevance_score 1 (threshold 2); Duplicate of CRM-312",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "convert_button"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket requests the addition of a convert button in the user interface. It has been marked as a duplicate of CRM-312 and is not processed.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-702",
+      "sub_project": "Web_UI",
+      "issue_type": "Task",
+      "status": "Duplicate",
+      "created_date": "2025-08-10",
+      "updated_date": "2025-08-11",
+      "linked_pr": null,
+      "summary": "Add convert button",
+      "description": "Duplicate of CRM-312.",
+      "acceptance_criteria": [],
+      "comments": [
+        "Marked duplicate"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-703",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Cancelled; low relevance_score 1 (threshold 2); The Jira ticket status is Cancelled and the issue description is vague with no reproducible steps.",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoices",
+      "sandbox",
+      "bug"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket reports incorrect invoices in the sandbox environment. The issue could not be reproduced and was subsequently cancelled.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-703",
+      "sub_project": "Billing",
+      "issue_type": "Bug",
+      "status": "Cancelled",
+      "created_date": "2025-07-01",
+      "updated_date": "2025-07-20",
+      "linked_pr": null,
+      "summary": "Invoices wrong",
+      "description": "Vague report from sandbox.",
+      "acceptance_criteria": [],
+      "comments": [
+        "Cannot reproduce"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-704",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2); Ticket status is Won't Fix with no implemented requirements or description.",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "lead_list",
+      "performance"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "Task created to investigate slowness on the lead list. The ticket was ultimately marked as Won't Fix.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-704",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Task",
+      "status": "Won't Fix",
+      "created_date": "2025-05-20",
+      "updated_date": "2025-05-25",
+      "linked_pr": null,
+      "summary": "Investigate slowness on lead list",
+      "description": "",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-705",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Cancelled; low relevance_score 1 (threshold 2); Ticket status is Cancelled and contains no implemented requirements.",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "pipeline-redesign"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket proposed a pipeline redesign but was subsequently cancelled. No scope or implementation details were provided.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-705",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Cancelled",
+      "created_date": "2025-09-01",
+      "updated_date": "2025-09-02",
+      "linked_pr": null,
+      "summary": "Maybe redesign pipeline?",
+      "description": "No scope.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-706",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Duplicate; low relevance_score 1 (threshold 2); Duplicate of CRM-198",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "leads",
+      "deals",
+      "conversion"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket was marked as a duplicate of CRM-198 regarding a 409 error during lead conversion. No further action or unique implementation details are required.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-706",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Duplicate",
+      "created_date": "2025-10-22",
+      "updated_date": "2025-10-23",
+      "linked_pr": null,
+      "summary": "409 on convert",
+      "description": "Same as CRM-198.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-707",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2); Jira status is Won't Fix and lacks meaningful content or metrics.",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "billing",
+      "performance"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "Task created to investigate billing performance issues. The ticket was marked as Won't Fix due to a lack of attached metrics.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-707",
+      "sub_project": "Billing",
+      "issue_type": "Task",
+      "status": "Won't Fix",
+      "created_date": "2025-04-10",
+      "updated_date": "2025-04-12",
+      "linked_pr": null,
+      "summary": "Investigate slowness billing",
+      "description": "No metrics attached.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-708",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Cancelled; low relevance_score 1 (threshold 2); Ticket status is Cancelled and lacks any content or requirements.",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "ui"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This task to fix the user interface was cancelled with no details provided. It contains no requirements or architectural documentation.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-708",
+      "sub_project": "Web_UI",
+      "issue_type": "Task",
+      "status": "Cancelled",
+      "created_date": "2025-03-01",
+      "updated_date": "2025-03-05",
+      "linked_pr": null,
+      "summary": "Fix UI",
+      "description": "",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-709",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2)",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "fax-integration",
+      "lead-conversion"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "Proposed feature to support fax-based lead conversion was evaluated and determined to be out of scope for the digital CRM. Consequently, the ticket was closed as Won't Fix.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-709",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Won't Fix",
+      "created_date": "2025-02-14",
+      "updated_date": "2025-02-20",
+      "linked_pr": null,
+      "summary": "Support fax-based lead convert",
+      "description": "Out of scope for digital CRM.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-710",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Duplicate; low relevance_score 1 (threshold 2); Marked as duplicate ticket",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "finance-gate",
+      "billing"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket was closed as a duplicate of BILL-088. It addresses an issue with the finance gate.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-710",
+      "sub_project": "Billing",
+      "issue_type": "Bug",
+      "status": "Duplicate",
+      "created_date": "2025-11-11",
+      "updated_date": "2025-11-12",
+      "linked_pr": null,
+      "summary": "Finance gate broken",
+      "description": "Duplicate of BILL-088 implementation question.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-711",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2); Jira status is Won't Fix with no implemented requirements or description.",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "dashboard",
+      "performance"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "Task to investigate dashboard slowness which was ultimately marked as Won't Fix. No requirements or implementation details were recorded.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-711",
+      "sub_project": "Web_UI",
+      "issue_type": "Task",
+      "status": "Won't Fix",
+      "created_date": "2025-01-08",
+      "updated_date": "2025-01-09",
+      "linked_pr": null,
+      "summary": "Investigate slowness dashboard",
+      "description": "",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-712",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Cancelled; low relevance_score 1 (threshold 2); Jira ticket status is Cancelled and marked as rejected by governance.",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "ai",
+      "leads",
+      "auto-convert"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This epic proposed an AI-driven automatic lead conversion feature. The proposal was ultimately rejected by governance and cancelled.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-712",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Epic",
+      "status": "Cancelled",
+      "created_date": "2025-06-30",
+      "updated_date": "2025-07-01",
+      "linked_pr": null,
+      "summary": "AI auto-convert all leads",
+      "description": "Rejected by governance.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-713",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2); Ticket status is Won't Fix with no descriptions, requirements, or resolution details.",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "slowness",
+      "performance"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "An investigation task into system slowness that was marked as Won't Fix. No further technical details or requirements were documented.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-713",
+      "sub_project": "Billing",
+      "issue_type": "Task",
+      "status": "Won't Fix",
+      "created_date": "2025-08-30",
+      "updated_date": "2025-09-01",
+      "linked_pr": null,
+      "summary": "Investigate slowness",
+      "description": "",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-714",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Duplicate; low relevance_score 1 (threshold 2); Duplicate ticket reference pointing to CRM-312.",
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "Tax_ID",
+      "validation"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket is a duplicate of CRM-312 concerning tax ID validation. No unique requirements or implementations are provided.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-714",
+      "sub_project": "Web_UI",
+      "issue_type": "Bug",
+      "status": "Duplicate",
+      "created_date": "2025-12-01",
+      "updated_date": "2025-12-01",
+      "linked_pr": null,
+      "summary": "Tax ID validation",
+      "description": "Dup CRM-312.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-715",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Cancelled; low relevance_score 1 (threshold 2); The ticket status is Cancelled and the target endpoint is retired.",
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "leads",
+      "conversion",
+      "api"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/api/v1/leads/convert"
+    ],
+    "relevance_score": 1,
+    "clean_summary": "Task to document the lead conversion endpoint was cancelled because the v1 API is retired.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-715",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Task",
+      "status": "Cancelled",
+      "created_date": "2025-10-01",
+      "updated_date": "2025-10-03",
+      "linked_pr": null,
+      "summary": "Document /api/v1/leads/convert",
+      "description": "v1 retired.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-716",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2)",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "threshold",
+      "rollback"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "The request to revert the threshold to 25000 was rejected by finance. Consequently, the ticket was closed with a status of Won't Fix.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-716",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Won't Fix",
+      "created_date": "2025-07-15",
+      "updated_date": "2025-07-16",
+      "linked_pr": null,
+      "summary": "Revert threshold to 25000",
+      "description": "Finance rejected rollback.",
+      "acceptance_criteria": [],
+      "comments": [
+        "See CRM-601"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-717",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2)",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoice",
+      "performance"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "Task to investigate slowness on the invoice page. The issue was marked as Won't Fix.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-717",
+      "sub_project": "Web_UI",
+      "issue_type": "Task",
+      "status": "Won't Fix",
+      "created_date": "2025-11-30",
+      "updated_date": "2025-12-01",
+      "linked_pr": null,
+      "summary": "Investigate slowness invoice page",
+      "description": "",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-805",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Cancelled; low relevance_score 1 (threshold 2); Ticket status is Cancelled and work was descoped.",
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "convert_flow",
+      "campaign_cta"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "The task to integrate the convert flow into the campaign CTA was cancelled because convert management is handled by the deals-api. Consequently, this item falls outside the Email_Campaigns project boundary.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-805",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Task",
+      "status": "Cancelled",
+      "created_date": "2025-08-01",
+      "updated_date": "2025-08-02",
+      "linked_pr": null,
+      "summary": "Integrate convert flow into campaign CTA",
+      "description": "Descoped — sales owns convert in deals-api.",
+      "acceptance_criteria": [],
+      "comments": [
+        "Not part of Email_Campaigns boundary"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-806",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Won't Fix; low relevance_score 1 (threshold 2); Jira status is Won't Fix with no useful description or resolution details.",
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "sendgrid",
+      "performance",
+      "email-sending"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "An investigation ticket regarding potential slowness with the SendGrid integration. The issue was ultimately marked as Won't Fix without further action taken.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-806",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Bug",
+      "status": "Won't Fix",
+      "created_date": "2025-07-10",
+      "updated_date": "2025-07-12",
+      "linked_pr": null,
+      "summary": "Investigate slowness send grid",
+      "description": null,
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-808",
+    "ingest_decision": "DROP",
+    "drop_reason": "Jira status is Duplicate; low relevance_score 1 (threshold 2); Duplicate of CRM-804",
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "open_tracking",
+      "duplicate"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 1,
+    "clean_summary": "This ticket is a duplicate of CRM-804 and proposes adding open tracking for email campaigns. It has been closed without further action.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-808",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Task",
+      "status": "Duplicate",
+      "created_date": "2025-06-15",
+      "updated_date": "2025-06-16",
+      "linked_pr": null,
+      "summary": "Add open tracking",
+      "description": "Dup CRM-804.",
+      "acceptance_criteria": [],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "Confluence_Billing_Rules_OLD",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); The document is explicitly marked as archived, deprecated, and superseded by modern 2026 policies and code.",
+    "sub_project": "Billing",
+    "feature_tags": [
+      "auto-invoice",
+      "draft-status",
+      "enterprise-deals",
+      "legacy-policy"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "POST /internal/v1/invoices/draft",
+      "POST /api/v1/invoices/create",
+      "POST /api/v1/leads/convert"
+    ],
+    "relevance_score": 1,
+    "clean_summary": "This document outlines the legacy 2024 billing service rules for auto-invoice draft status and enterprise deal flags. It has been superseded by newer 2026 specifications and should not be used for active implementation.",
+    "source_type": "doc",
+    "source_path": "poc_data/docs/Confluence_Billing_Rules_OLD.md",
+    "raw": {
+      "artifact_id": "Confluence_Billing_Rules_OLD",
+      "source_path": "poc_data/docs/Confluence_Billing_Rules_OLD.md",
+      "content": "# Billing Service — Auto-Invoice Draft Rules (Commercial Policy)\n\n| Field | Value |\n|-------|--------|\n| **Space** | CRM Platform |\n| **Page ID** | CONF-BILL-POL-003 |\n| **Owner** | Finance Systems |\n| **Last reviewed** | 2024-06-18 |\n| **Status** | ⚠️ **ARCHIVED — DO NOT USE FOR IMPLEMENTATION** |\n| **Superseded by** | CRM-601 (2026), BILL-088, `resolve_invoice_status()` in `crm-billing-service` |\n\n> **Warning:** This page reflects **2024** policy. Engineering shipped different behavior in 2025–2026. If this page conflicts with code or **Confluence_Lead_Conversion_Architecture.md**, **trust code + CRM-601**.\n\n---\n\n## 1. Scope\n\nApplies when **crm-deals-api** calls **`POST /internal/v1/invoices/draft`** after lead conversion with `autoInvoice: true` (see legacy integration note **CRM-403**).\n\n---\n\n## 2. Draft status rules (2024 policy)\n\n### 2.1 Universal DRAFT rule\n\n**All** automatically generated invoices MUST be created with status:\n\n```text\nDRAFT\n```\n\nThere are **no** exceptions based on:\n\n- Account tier (SMB vs Enterprise)\n- Deal value\n- Currency (USD / EUR / GBP)\n\nFinance approval, if needed, happens **only** after manual review in the NetSuite export job — **not** in the CRM billing microservice.\n\n### 2.2 Enterprise high-value deals\n\nFor Enterprise accounts, deals above **$25,000** USD (or FX equivalent) receive a **flag** on the invoice record (`requiresFinanceReview: true`) but status remains **`DRAFT`**.\n\n> Jira: **BILL-040** (Done, 2024) — \"Enterprise finance gate at dealValue > 25000\"  \n> Implementation note (2024): flag only; **do not** introduce a blocking status in CRM.\n\n### 2.3 Auto-invoice default\n\nPer **CRM-405** (2024 UX): web forms should default **Auto-invoice** to **unchecked** unless rep opts in.\n\n---\n\n## 3. API contract (2024)\n\n| Endpoint | Expected behavior |\n|----------|---------------------|\n| `POST /internal/v1/invoices/draft` | Always returns `status: \"DRAFT\"` |\n| `POST /api/v1/invoices/create` | Public create (deprecated — **CRM-404**) |\n\nThere is **no** `PENDING_FINANCE_APPROVAL` enum in the 2024 billing schema (**BILL-041**).\n\n---\n\n## 4. Sequence (2024)\n\n```text\ncrm-web-ui  →  POST /api/v1/leads/convert  →  crm-deals-api\ncrm-deals-api  →  inline PDF email (CRM-403) OR draft stub\nStatus: always DRAFT\n```\n\nModern v2 path: **`POST /api/v2/leads/{id}/convert`** — see architecture page (2026).\n\n---\n\n## 5. FAQ (2024)\n\n**Q: Can an Enterprise $75k deal skip straight to FINALIZED?**  \nA: No. Status stays DRAFT until billing ops finalizes in batch.\n\n**Q: What if Tax ID is missing?**  \nA: 2024 deals-api did not enforce Tax ID; 2025+ Enterprise rules are in **CRM-318** / **CRM-319**.\n\n---\n\n## 6. Why this page is stale\n\n| Topic | This page (2024) | Current (2026) |\n|-------|------------------|----------------|\n| High-value Enterprise | Flag only, status DRAFT | `PENDING_FINANCE_APPROVAL` when > **$50,000** |\n| Threshold | $25,000 | $50,000 (**CRM-601**) |\n| Finance queue in CRM | No | Yes — `/invoices` + approve API (**CRM-525**, **BILL-102**) |\n| Convert API | v1 | **v2** (**CRM-215**) |\n\n**Action:** Archive bookmark; link new hires to **Confluence_Lead_Conversion_Architecture.md**.\n\n---\n\n*Document frozen 2024-06-18. No further updates planned on this page ID.*"
+    }
+  },
+  {
+    "artifact_id": "GDrive_Meeting_Notes_Q1_Sync",
+    "ingest_decision": "DROP",
+    "drop_reason": "low relevance_score 1 (threshold 2); Pure meeting chatter and brainstorming containing unbuilt features (AI lead scoring) and historical action items without functioning as a canonical specification.",
+    "sub_project": "Cross_System",
+    "feature_tags": [
+      "lead-conversion",
+      "invoice-states",
+      "ai-lead-scoring",
+      "tax-id"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/api/v1/leads/convert",
+      "/invoices",
+      "/leads",
+      "POST /api/v2/leads/{id}/score"
+    ],
+    "relevance_score": 1,
+    "clean_summary": "This document contains notes from a Q1 commercial platform sync discussing lead conversion, billing policies, and uncommitted ideas like AI lead scoring. It captures historical brainstorming and parking lot items that were ultimately never built.",
+    "source_type": "doc",
+    "source_path": "poc_data/docs/GDrive_Meeting_Notes_Q1_Sync.md",
+    "raw": {
+      "artifact_id": "GDrive_Meeting_Notes_Q1_Sync",
+      "source_path": "poc_data/docs/GDrive_Meeting_Notes_Q1_Sync.md",
+      "content": "# Q1 Commercial Platform Sync — Meeting Notes\n\n| Field | Value |\n|-------|--------|\n| **Folder** | GDrive › Product › Meeting Notes › 2025 |\n| **Meeting** | Q1 Commercial Platform Sync |\n| **Date** | 2025-02-12 |\n| **Attendees** | Priya Sharma (PM), Alex Morgan (AE lead), Jordan Lee (Eng), Sam Okonkwo (Finance), [notetaker bot] |\n| **Related docs** | Confluence_Lead_Conversion_Architecture (draft at time), Jira backlog grooming |\n\n---\n\n## Raw notes / transcript (lightly edited)\n\n**10:02** — Jordan: Convert v2 still on track for Q3; v1 `/api/v1/leads/convert` we should burn down. Finance keeps asking about invoice states.\n\n**10:05** — Sam: For 2024 we said everything stays DRAFT — that Confluence page CONF-BILL-POL-003 is what my team still quotes. Can we clarify in the same meeting as the $25k flag discussion?\n\n**10:07** — Priya: Let's not mix policy workshop with sprint planning. **CRM-215** is the anchor for dev. Billing threshold change is a separate decision — maybe Q4.\n\n**10:12** — Alex: Reps need one screen. After convert they ask \"where's my invoice?\" Dashboard should show deal + invoice status. (Later shipped as **CRM-525** `/invoices` — not discussed as final name here.)\n\n**10:18** — Jordan: Double-submit on convert came up in support — we'll do 409 handling (**CRM-198** vibes). UX debounce too.\n\n**10:22** — **Priya (idea / not committed):** What if we add **AI Lead Scoring** on the lead list? Like a sparkle button **\"Score with AI\"** that predicts conversion probability and auto-routes to the right AE? Could live next to **Lead Status** on `/leads`.\n\n**10:24** — Alex: Love it for a demo. Would need model governance.\n\n**10:25** — Jordan: **No ticket, no sprint.** We don't have `/leads/score`, no `POST /api/v2/leads/{id}/score`, no model endpoint. If we pitch it to leadership, that's **2026 research**, not Q1. *[Action was never taken — no Epic created except unrelated cancelled **CRM-712** \"AI auto-convert all leads\" which governance killed.]*\n\n**10:31** — Sam: For Enterprise, Tax ID has to be mandatory. Finance keeps rejecting deals without it. (**Later: CRM-318, CRM-312**)\n\n**10:38** — Priya: Marketing wants campaign CTAs to call convert — **CRM-805** territory? Jordan says that's Email_Campaigns, not deals-api.\n\n**10:45** — Parking lot:\n- AI lead scoring UI (**parked — NOT BUILT**)\n- Slack alert when invoice stuck in approval (**parked**)\n- GraphQL convert (**CRM-407** spike dead)\n\n**10:55** — Next sync Mar 5.\n\n---\n\n## Action items (historical)\n\n| Action | Owner | Status |\n|--------|-------|--------|\n| Draft architecture for v2 convert | Jordan | ✅ Done → Confluence 2026 page |\n| Clarify billing DRAFT vs approval queue | Sam + Eng | ✅ Evolved into **BILL-088** / **CRM-601** ($50k) |\n| Prototype AI scoring on `/leads` | Priya | ❌ **Not started — no UI, no API** |\n| Tax ID on Enterprise convert form | Alex + Eng | ✅ **CRM-312** |\n\n---\n\n## RAG / documentation hygiene note (added 2026-01-20)\n\n**Do not document or test AI Lead Scoring as shipped functionality.** This meeting is the **only** internal reference; there is no implementation in `crm-web-ui`, `crm-deals-api`, or `crm-billing-service` as of 2026-01-15.\n\nValid lead scoring–adjacent **cancelled** noise: Epic **CRM-712** (auto-convert all leads — rejected).\n\n---\n\n*Chatham house rules; internal distribution only.*"
+    }
+  }
+]

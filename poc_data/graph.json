@@ -1,0 +1,5404 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "This story introduces the POST /api/v2/leads/{id}/convert endpoint to transform qualified leads into deals with optional billing integration. It specifies error handling for non-convertible leads and links to the implementing pull request.",
+      "id": "CRM-215"
+    },
+    {
+      "node_type": "SubProject",
+      "id": "Leads_Deals"
+    },
+    {
+      "node_type": "Feature",
+      "label": "leads",
+      "id": "FEATURE::leads"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deals",
+      "id": "FEATURE::deals"
+    },
+    {
+      "node_type": "Feature",
+      "label": "conversion",
+      "id": "FEATURE::conversion"
+    },
+    {
+      "node_type": "Feature",
+      "label": "api",
+      "id": "FEATURE::api"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/controllers/leadConversionController.ts",
+      "handler": "convertLead",
+      "business_rules": [
+        "Lead must exist; returns 404 if not found",
+        "Lead status must not be CONVERTED or DISQUALIFIED; returns 409 if so",
+        "Lead status must be QUALIFIED; returns 422 if not",
+        "Request body fields must pass Zod schema validation; returns 400 on failure",
+        "Enterprise tier requires dealValue >= 10000; returns 422 if not met",
+        "Enterprise tier requires a non-empty taxId; returns 422 if missing"
+      ],
+      "status_codes": [
+        201,
+        400,
+        404,
+        409,
+        422,
+        502
+      ],
+      "id": "POST /api/v2/leads/{param}/convert"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "create_draft_invoice",
+      "business_rules": [
+        "Currency must be one of USD, EUR, or GBP; returns 422 otherwise",
+        "Enterprise deals with deal_value > 50,000 require finance approval (status PENDING_FINANCE_APPROVAL)"
+      ],
+      "status_codes": [
+        200,
+        422
+      ],
+      "id": "POST /internal/v1/invoices/draft"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#142"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "Implemented a React modal for lead conversion at the /leads/:id/convert route that collects deal value, currency, tier, and auto-invoice toggle. Enterprise tier submissions enforce a minimum deal value of 10000 and require a Tax ID field prior to sending the POST request.",
+      "id": "CRM-312"
+    },
+    {
+      "node_type": "SubProject",
+      "id": "Web_UI"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead_convert_modal",
+      "id": "FEATURE::lead_convert_modal"
+    },
+    {
+      "node_type": "Feature",
+      "label": "react_modal",
+      "id": "FEATURE::react_modal"
+    },
+    {
+      "node_type": "Feature",
+      "label": "enterprise_tier",
+      "id": "FEATURE::enterprise_tier"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#88"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/api/v2/leads/{param}/convert"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "Enterprise invoice drafts with deal values over 50000 and enterprise tier must route to the finance queue for approval instead of remaining as standard drafts. This rule supersedes the legacy 25000 threshold and is implemented via the billing service endpoint.",
+      "id": "BILL-088"
+    },
+    {
+      "node_type": "SubProject",
+      "id": "Billing"
+    },
+    {
+      "node_type": "Feature",
+      "label": "finance_approval",
+      "id": "FEATURE::finance_approval"
+    },
+    {
+      "node_type": "Feature",
+      "label": "invoice_draft",
+      "id": "FEATURE::invoice_draft"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#56"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "Exposes billing invoices through the deals API to prevent direct browser calls to the internal billing host. It includes proxy endpoints for listing and approving invoices with standard error handling.",
+      "id": "CRM-501"
+    },
+    {
+      "node_type": "Feature",
+      "label": "invoice-bff",
+      "id": "FEATURE::invoice-bff"
+    },
+    {
+      "node_type": "Feature",
+      "label": "proxy",
+      "id": "FEATURE::proxy"
+    },
+    {
+      "node_type": "Feature",
+      "label": "finance-ui",
+      "id": "FEATURE::finance-ui"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/invoices.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Lists invoices from internal billing service"
+      ],
+      "status_codes": [
+        200,
+        502
+      ],
+      "id": "GET /api/v2/invoices"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "list_invoices",
+      "business_rules": [
+        "Lists all stored internal invoices"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /internal/v1/invoices"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/invoices.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Approves an invoice via internal billing service"
+      ],
+      "status_codes": [
+        200,
+        502
+      ],
+      "id": "POST /api/v2/invoices/{param}/approve"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#201"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "Implemented a finance approval action on the invoices page UI for pending finance invoices. Successfully approving an invoice triggers a list refresh displaying the updated draft status.",
+      "id": "CRM-525"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Invoices",
+      "id": "FEATURE::Invoices"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Finance",
+      "id": "FEATURE::Finance"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Approval",
+      "id": "FEATURE::Approval"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#104"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "The system provides an endpoint to list leads with pagination and total counts. It supports an optional case-insensitive status filter matching the lead status enum.",
+      "id": "CRM-420"
+    },
+    {
+      "node_type": "Feature",
+      "label": "filtering",
+      "id": "FEATURE::filtering"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/leads.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Supports filtering leads by status and sorting by creation date descending"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/leads"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#178"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces a new lead API endpoint that handles manual lead capture from integrations. It requires email validation and generates a new lead ID upon successful creation.",
+      "id": "CRM-421"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead-capture",
+      "id": "FEATURE::lead-capture"
+    },
+    {
+      "node_type": "Feature",
+      "label": "validation",
+      "id": "FEATURE::validation"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/leads.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Validates body with Zod schema; returns 400 on error"
+      ],
+      "status_codes": [
+        201,
+        400
+      ],
+      "id": "POST /api/v2/leads"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#179"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Allows Account Executives to qualify or disqualify leads via the leads API. The endpoint PATCH /api/v2/leads/{id} correctly rejects edits if the lead is already marked as converted.",
+      "id": "CRM-422"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead_status",
+      "id": "FEATURE::lead_status"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead_owner",
+      "id": "FEATURE::lead_owner"
+    },
+    {
+      "node_type": "Feature",
+      "label": "disqualify_lead",
+      "id": "FEATURE::disqualify_lead"
+    },
+    {
+      "node_type": "Feature",
+      "label": "qualify_lead",
+      "id": "FEATURE::qualify_lead"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/leads.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if lead is not found",
+        "Validates update payload with Zod; returns 400 on error",
+        "Returns 409 if the lead is CONVERTED (locked)"
+      ],
+      "status_codes": [
+        200,
+        400,
+        404,
+        409
+      ],
+      "id": "PATCH /api/v2/leads/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#180"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "Introduces support for an activity feed on lead detail views. It specifies that the endpoint GET /api/v2/leads/{id}/activities must return items filtered by leadId.",
+      "id": "CRM-423"
+    },
+    {
+      "node_type": "Feature",
+      "label": "activity timeline",
+      "id": "FEATURE::activity timeline"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead detail",
+      "id": "FEATURE::lead detail"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/leads.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if lead does not exist"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "GET /api/v2/leads/{param}/activities"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#181"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "This story enables users to capture free-form notes on leads. The implementation requires a POST endpoint returning a 201 status with the note ID and creation timestamp.",
+      "id": "CRM-424"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead_notes",
+      "id": "FEATURE::lead_notes"
+    },
+    {
+      "node_type": "Feature",
+      "label": "api_v2",
+      "id": "FEATURE::api_v2"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/leads.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if lead does not exist",
+        "Validates note body with Zod; returns 400 on error"
+      ],
+      "status_codes": [
+        201,
+        400,
+        404
+      ],
+      "id": "POST /api/v2/leads/{param}/notes"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#182"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Implemented a feature to list deals with an optional stage filter supporting pipeline board data sources. The endpoint GET /api/v2/deals now accepts a query parameter for stage filtering.",
+      "id": "CRM-430"
+    },
+    {
+      "node_type": "Feature",
+      "label": "stage_filter",
+      "id": "FEATURE::stage_filter"
+    },
+    {
+      "node_type": "Feature",
+      "label": "pipeline",
+      "id": "FEATURE::pipeline"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/deals.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Supports filtering deals by stage query parameter case-insensitively"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/deals"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#190"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Enriches the single deal view by updating the endpoint to return both deal and associated lead objects. This provides comprehensive related data directly within the GET /api/v2/deals/{id} response.",
+      "id": "CRM-431"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deal_detail",
+      "id": "FEATURE::deal_detail"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead_enrichment",
+      "id": "FEATURE::lead_enrichment"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/deals.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if deal does not exist"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "GET /api/v2/deals/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#191"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Updates the deal pipeline stage endpoint to accept and persist a stage enum. This enables moving deals across various stages via PATCH requests.",
+      "id": "CRM-432"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deal_pipeline",
+      "id": "FEATURE::deal_pipeline"
+    },
+    {
+      "node_type": "Feature",
+      "label": "stage_update",
+      "id": "FEATURE::stage_update"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/deals.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if deal does not exist",
+        "Validates stage field against allowed enum values using Zod; returns 400 on failure"
+      ],
+      "status_codes": [
+        200,
+        400,
+        404
+      ],
+      "id": "PATCH /api/v2/deals/{param}/stage"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#192"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "The system implements GET and POST endpoints for managing accounts with an in-memory store. These endpoints support account master capabilities for conversion linking.",
+      "id": "CRM-440"
+    },
+    {
+      "node_type": "Feature",
+      "label": "accounts",
+      "id": "FEATURE::accounts"
+    },
+    {
+      "node_type": "Feature",
+      "label": "conversion_linking",
+      "id": "FEATURE::conversion_linking"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/accounts.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Supports filtering accounts by tier query parameter case-insensitively"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/accounts"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/accounts.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Validates body fields using Zod schema; returns 400 on validation error"
+      ],
+      "status_codes": [
+        201,
+        400
+      ],
+      "id": "POST /api/v2/accounts"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#195"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The Account 360 view has been updated to include associated contacts. The endpoint GET /api/v2/accounts/{id} now successfully returns the account details along with a contacts array.",
+      "id": "CRM-442"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Account 360",
+      "id": "FEATURE::Account 360"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Contacts API",
+      "id": "FEATURE::Contacts API"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/accounts.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if account does not exist"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "GET /api/v2/accounts/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#196"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Added contact picker support to the contacts list API. The GET /api/v2/contacts endpoint now supports filtering by accountId.",
+      "id": "CRM-450"
+    },
+    {
+      "node_type": "Feature",
+      "label": "contacts",
+      "id": "FEATURE::contacts"
+    },
+    {
+      "node_type": "Feature",
+      "label": "picker",
+      "id": "FEATURE::picker"
+    },
+    {
+      "node_type": "Feature",
+      "label": "account_filter",
+      "id": "FEATURE::account_filter"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/contacts.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Supports filtering contacts by accountId query parameter"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/contacts"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#198"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces task listing and creation capabilities for Account Executives. Endpoints support relating tasks to leads, deals, or accounts.",
+      "id": "CRM-460"
+    },
+    {
+      "node_type": "Feature",
+      "label": "tasks",
+      "id": "FEATURE::tasks"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead-management",
+      "id": "FEATURE::lead-management"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deal-management",
+      "id": "FEATURE::deal-management"
+    },
+    {
+      "node_type": "Feature",
+      "label": "account-management",
+      "id": "FEATURE::account-management"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/tasks.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Supports filtering tasks by assigneeId and completion status"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/tasks"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/tasks.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Validates task payload using Zod; returns 400 on error"
+      ],
+      "status_codes": [
+        201,
+        400
+      ],
+      "id": "POST /api/v2/tasks"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#200"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Implemented a task completion endpoint to allow marking tasks as done directly from the user interface. This feature is tied to the v2 API and verified with a corresponding pull request.",
+      "id": "CRM-462"
+    },
+    {
+      "node_type": "Feature",
+      "label": "ui",
+      "id": "FEATURE::ui"
+    },
+    {
+      "node_type": "Feature",
+      "label": "completion",
+      "id": "FEATURE::completion"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/tasks.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if task is not found"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "PATCH /api/v2/tasks/{param}/complete"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#202"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "Introduces a dashboard KPI for pipeline value. The summary endpoint calculates counts and total values grouped by stage.",
+      "id": "CRM-441"
+    },
+    {
+      "node_type": "Feature",
+      "label": "dashboard",
+      "id": "FEATURE::dashboard"
+    },
+    {
+      "node_type": "Feature",
+      "label": "kpi",
+      "id": "FEATURE::kpi"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/pipeline.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Aggregates open pipeline by stage"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/pipeline/summary"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#203"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces an executive reporting endpoint at GET /api/v2/reports/conversion-metrics. This endpoint provides leadCount and conversionRate data for conversion metrics analysis.",
+      "id": "CRM-452"
+    },
+    {
+      "node_type": "Feature",
+      "label": "conversion_metrics",
+      "id": "FEATURE::conversion_metrics"
+    },
+    {
+      "node_type": "Feature",
+      "label": "exec_reporting",
+      "id": "FEATURE::exec_reporting"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/reports.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Calculates conversion metrics for executive dashboard"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/reports/conversion-metrics"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#204"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces a session user endpoint at GET /api/v2/users/me to supply header identity details like displayName, role, and team for the dashboard. This supports proof-of-concept requirements for user context management.",
+      "id": "CRM-409"
+    },
+    {
+      "node_type": "Feature",
+      "label": "session",
+      "id": "FEATURE::session"
+    },
+    {
+      "node_type": "Feature",
+      "label": "user",
+      "id": "FEATURE::user"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/users.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns stub session user for UI header"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /api/v2/users/me"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#170"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Added a webhook integration smoke test endpoint at POST /api/v2/webhooks/test to log payloads. The endpoint successfully returns a 202 accepted status along with the event name echo.",
+      "id": "CRM-518"
+    },
+    {
+      "node_type": "Feature",
+      "label": "webhook",
+      "id": "FEATURE::webhook"
+    },
+    {
+      "node_type": "Feature",
+      "label": "integration",
+      "id": "FEATURE::integration"
+    },
+    {
+      "node_type": "Feature",
+      "label": "smoke_test",
+      "id": "FEATURE::smoke_test"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/webhooks.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Integration smoke test that logs payload and accepts request"
+      ],
+      "status_codes": [
+        202
+      ],
+      "id": "POST /api/v2/webhooks/test"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#210"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "The CRM application shell and entity pages provide navigation across leads, deals, accounts, tasks, and invoices. The dashboard includes key performance indicators for the sales pipeline and conversion rates.",
+      "id": "CRM-530"
+    },
+    {
+      "node_type": "Feature",
+      "label": "App_Shell",
+      "id": "FEATURE::App_Shell"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Entity_Pages",
+      "id": "FEATURE::Entity_Pages"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Navigation",
+      "id": "FEATURE::Navigation"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Dashboard",
+      "id": "FEATURE::Dashboard"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The home dashboard page for the CRM Suite has been wired to pipeline and metrics APIs. It executes calls to user profile, pipeline summary, and conversion metrics endpoints.",
+      "id": "CRM-531"
+    },
+    {
+      "node_type": "Feature",
+      "label": "metrics",
+      "id": "FEATURE::metrics"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "pipeline/summary"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "reports/conversion-metrics"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#110"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "This ticket specifies requirements for the leads list grid and detail page timeline. It integrates with the GET /api/v2/leads endpoint.",
+      "id": "CRM-532"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead grid",
+      "id": "FEATURE::lead grid"
+    },
+    {
+      "node_type": "Feature",
+      "label": "timeline",
+      "id": "FEATURE::timeline"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#111"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The deal board UI enables users to filter deals by stage via the /deals endpoint. Additionally, individual deals can advance stages using a PATCH request to /deals/:id.",
+      "id": "CRM-533"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deals_pipeline",
+      "id": "FEATURE::deals_pipeline"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deal_board",
+      "id": "FEATURE::deal_board"
+    },
+    {
+      "node_type": "Feature",
+      "label": "stage_filtering",
+      "id": "FEATURE::stage_filtering"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/deals"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/deals/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#112"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces the Account 360 lite view with dedicated pages for accounts and contacts. The feature exposes specific routes for listing and viewing detailed entity records.",
+      "id": "CRM-534"
+    },
+    {
+      "node_type": "Feature",
+      "label": "account_360_lite",
+      "id": "FEATURE::account_360_lite"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/accounts"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/accounts/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/contacts"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#113"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The tasks page lists all open tasks for representatives. Using the PATCH complete endpoint will successfully refresh the task grid.",
+      "id": "CRM-535"
+    },
+    {
+      "node_type": "Feature",
+      "label": "grid",
+      "id": "FEATURE::grid"
+    },
+    {
+      "node_type": "Feature",
+      "label": "patch",
+      "id": "FEATURE::patch"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/tasks"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#114"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 3,
+      "summary": "Configured the Vite development proxy to route local API requests to the deals service. This ensures seamless local development environment routing.",
+      "id": "CRM-287"
+    },
+    {
+      "node_type": "Feature",
+      "label": "vite",
+      "id": "FEATURE::vite"
+    },
+    {
+      "node_type": "Feature",
+      "label": "dev_proxy",
+      "id": "FEATURE::dev_proxy"
+    },
+    {
+      "node_type": "Feature",
+      "label": "routing",
+      "id": "FEATURE::routing"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#72"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/api"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "Implementation of Pydantic models with camelCase aliases to interop with the Node deals-api JSON. Ensures that GET /internal/v1/invoices/{invoice_id} correctly returns invoiceId alias fields.",
+      "id": "BILL-071"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Pydantic",
+      "id": "FEATURE::Pydantic"
+    },
+    {
+      "node_type": "Feature",
+      "label": "camelCase",
+      "id": "FEATURE::camelCase"
+    },
+    {
+      "node_type": "Feature",
+      "label": "invoices",
+      "id": "FEATURE::invoices"
+    },
+    {
+      "node_type": "Feature",
+      "label": "interop",
+      "id": "FEATURE::interop"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "get_invoice",
+      "business_rules": [
+        "Returns invoice record by ID; returns 404 if not found"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "GET /internal/v1/invoices/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#40"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "The system adds an internal endpoint to list invoices returning draft records. Backend-for-frontend pagination support is planned for later.",
+      "id": "BILL-090"
+    },
+    {
+      "node_type": "Feature",
+      "label": "pagination",
+      "id": "FEATURE::pagination"
+    },
+    {
+      "node_type": "Feature",
+      "label": "bff",
+      "id": "FEATURE::bff"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#58"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "The system must block invoice finalization when pending finance approval. It will return a 409 conflict status code if the invoice is in PENDING_FINANCE_APPROVAL state.",
+      "id": "BILL-091"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "finalize_invoice",
+      "business_rules": [
+        "Returns 404 if invoice not found",
+        "Returns 409 if invoice requires finance approval before finalization"
+      ],
+      "status_codes": [
+        200,
+        404,
+        409
+      ],
+      "id": "POST /internal/v1/invoices/{param}/finalize"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#59"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "Finance approval allows invoices to transition to DRAFT state via the internal API endpoint. This feature integrates with the CRM-503 backend-for-frontend service.",
+      "id": "BILL-102"
+    },
+    {
+      "node_type": "Feature",
+      "label": "finance-approval",
+      "id": "FEATURE::finance-approval"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#61"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/internal/v1/invoices/{param}/approve"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "Introduces a payment collection stub requiring a finalized invoice for payment intents. It utilizes the endpoint POST /internal/v1/payments/intent and references PR crm-billing-service#62.",
+      "id": "BILL-103"
+    },
+    {
+      "node_type": "Feature",
+      "label": "payment_intent",
+      "id": "FEATURE::payment_intent"
+    },
+    {
+      "node_type": "Feature",
+      "label": "invoice",
+      "id": "FEATURE::invoice"
+    },
+    {
+      "node_type": "Feature",
+      "label": "payment_collection",
+      "id": "FEATURE::payment_collection"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "create_payment_intent",
+      "business_rules": [
+        "Returns 404 if invoice not found",
+        "Returns 422 if invoice is not finalized before payment creation"
+      ],
+      "status_codes": [
+        200,
+        404,
+        422
+      ],
+      "id": "POST /internal/v1/payments/intent"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#62"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "This story implements subscription CRUD stubs to support an expansion revenue proof of concept. It defines acceptance criteria for GET and POST endpoints on the subscription service.",
+      "id": "BILL-110"
+    },
+    {
+      "node_type": "Feature",
+      "label": "subscription",
+      "id": "FEATURE::subscription"
+    },
+    {
+      "node_type": "Feature",
+      "label": "crud",
+      "id": "FEATURE::crud"
+    },
+    {
+      "node_type": "Feature",
+      "label": "expansion_revenue",
+      "id": "FEATURE::expansion_revenue"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/internal/v1/subscriptions"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#70"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "Exposes a static tax rate table via an internal API endpoint for quoting purposes. The implementation returns tax rates for US-CA, US-NY, and EU-DE.",
+      "id": "BILL-113"
+    },
+    {
+      "node_type": "Feature",
+      "label": "tax-rates",
+      "id": "FEATURE::tax-rates"
+    },
+    {
+      "node_type": "Feature",
+      "label": "quoting",
+      "id": "FEATURE::quoting"
+    },
+    {
+      "node_type": "Feature",
+      "label": "internal-api",
+      "id": "FEATURE::internal-api"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "get_tax_rates",
+      "business_rules": [
+        "Returns regional tax rates"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /internal/v1/tax-rates"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#75"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Extracted the internal billingClient service to handle HTTP requests for billing. The requestDraftInvoice method posts a camelCase body to the billing draft endpoint.",
+      "id": "CRM-187"
+    },
+    {
+      "node_type": "Feature",
+      "label": "billingClient",
+      "id": "FEATURE::billingClient"
+    },
+    {
+      "node_type": "Feature",
+      "label": "draftInvoice",
+      "id": "FEATURE::draftInvoice"
+    },
+    {
+      "node_type": "Feature",
+      "label": "HTTP client",
+      "id": "FEATURE::HTTP client"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#150"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 3,
+      "summary": "This task seeds a qualified lead fixture for integration testing. It ensures that requests to the v2 leads endpoint return the expected lead data.",
+      "id": "CRM-104"
+    },
+    {
+      "node_type": "Feature",
+      "label": "fixtures",
+      "id": "FEATURE::fixtures"
+    },
+    {
+      "node_type": "Feature",
+      "label": "integration-tests",
+      "id": "FEATURE::integration-tests"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "GET /api/v2/leads/lead_7f3a9c"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#120"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Attempting to convert a lead that is already converted or disqualified results in a 409 conflict error instead of a 500 server error. This fix addresses race conditions caused by double-clicking the convert action in the UI.",
+      "id": "CRM-198"
+    },
+    {
+      "node_type": "Feature",
+      "label": "lead-conversion",
+      "id": "FEATURE::lead-conversion"
+    },
+    {
+      "node_type": "Feature",
+      "label": "conflict-handling",
+      "id": "FEATURE::conflict-handling"
+    },
+    {
+      "node_type": "Feature",
+      "label": "error-status",
+      "id": "FEATURE::error-status"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#145"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Enterprise deals submitted with a value below 10000 are rejected to prevent bad invoices. The system returns a 422 ENTERPRISE_MIN_DEAL_VALUE error in these cases.",
+      "id": "CRM-319"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The Convert modal in the Web UI allowed multiple rapid clicks, resulting in duplicate POST requests. The fix ensures the submit button is disabled during in-flight requests to prevent multiple conversions.",
+      "id": "CRM-317"
+    },
+    {
+      "node_type": "Feature",
+      "label": "convert_modal",
+      "id": "FEATURE::convert_modal"
+    },
+    {
+      "node_type": "Feature",
+      "label": "duplicate_submission",
+      "id": "FEATURE::duplicate_submission"
+    },
+    {
+      "node_type": "Feature",
+      "label": "ui_buttons",
+      "id": "FEATURE::ui_buttons"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#95"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Enterprise account conversions attempted without a Tax ID now properly return a 422 HTTP status code. The response body explicitly includes the error code ENTERPRISE_TAX_ID_REQUIRED to clarify failures for Account Executives.",
+      "id": "CRM-318"
+    },
+    {
+      "node_type": "Feature",
+      "label": "tax-id",
+      "id": "FEATURE::tax-id"
+    },
+    {
+      "node_type": "Feature",
+      "label": "error-handling",
+      "id": "FEATURE::error-handling"
+    },
+    {
+      "node_type": "Feature",
+      "label": "enterprise-conversion",
+      "id": "FEATURE::enterprise-conversion"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#148"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Enterprise Deals",
+      "id": "FEATURE::Enterprise Deals"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Validation",
+      "id": "FEATURE::Validation"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#149"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "When the billing service times out during lead conversion, the system now properly returns a 502 downstream failure error message instead of an opaque 500. Additionally, the core deal is still successfully created even if the billing integration fails.",
+      "id": "CRM-320"
+    },
+    {
+      "node_type": "Feature",
+      "label": "billing_timeout",
+      "id": "FEATURE::billing_timeout"
+    },
+    {
+      "node_type": "Feature",
+      "label": "error_handling",
+      "id": "FEATURE::error_handling"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deal_creation",
+      "id": "FEATURE::deal_creation"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#155"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 3,
+      "summary": "Identifies an edge case where a deal is persisted without a corresponding invoice when an invoice draft fails. The team decided not to implement an automated retry in the POC, choosing instead to handle it via manual finance processes and runbook documentation.",
+      "id": "CRM-321"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Attempting to create a draft with an unsupported currency like JPY caused a silent 500 error. The system now returns a 422 status code when the currency is not USD, EUR, or GBP.",
+      "id": "BILL-054"
+    },
+    {
+      "node_type": "Feature",
+      "label": "currency",
+      "id": "FEATURE::currency"
+    },
+    {
+      "node_type": "Feature",
+      "label": "draft",
+      "id": "FEATURE::draft"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#42"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The user interface previously displayed a generic conversion failure message instead of surfacing the specific API error. The fix ensures that the error banner correctly shows the deals-api message field when present.",
+      "id": "CRM-323"
+    },
+    {
+      "node_type": "Feature",
+      "label": "ui_error_handling",
+      "id": "FEATURE::ui_error_handling"
+    },
+    {
+      "node_type": "Feature",
+      "label": "conversion_failure",
+      "id": "FEATURE::conversion_failure"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#98"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Resolved an issue where the qualified-only guard incorrectly returned a 422 error for contacted leads. The error response now includes the current lead status.",
+      "id": "CRM-324"
+    },
+    {
+      "node_type": "Feature",
+      "label": "guard",
+      "id": "FEATURE::guard"
+    },
+    {
+      "node_type": "Feature",
+      "label": "422_error",
+      "id": "FEATURE::422_error"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#188"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Attempting to create a payment intent on a draft invoice currently returns a 422 error. The system must return a clear error stating that the invoice must be finalized before payment.",
+      "id": "BILL-105"
+    },
+    {
+      "node_type": "Feature",
+      "label": "draft_invoice",
+      "id": "FEATURE::draft_invoice"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#64"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The invoices page displays an empty state and an actionable error banner when the billing service is unreachable. The error message explicitly prompts the user to start the billing service on port 8082.",
+      "id": "CRM-325"
+    },
+    {
+      "node_type": "Feature",
+      "label": "empty_state",
+      "id": "FEATURE::empty_state"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#102"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Resolved an issue where converted leads failed to appear in the pipeline because the conversion process did not write to the deals database. The fix ensures the convertLead controller correctly calls dealsDb.set and that newly converted deals are retrievable via the API.",
+      "id": "CRM-326"
+    },
+    {
+      "node_type": "Feature",
+      "label": "deals-pipeline",
+      "id": "FEATURE::deals-pipeline"
+    },
+    {
+      "node_type": "Feature",
+      "label": "dealsDb",
+      "id": "FEATURE::dealsDb"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#205"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Attempting to approve a non-pending invoice now returns a 409 conflict error to prevent inconsistent system states. This update ensures the approve endpoint validates that invoices are in the PENDING_FINANCE_APPROVAL state before proceeding.",
+      "id": "CRM-327"
+    },
+    {
+      "node_type": "Feature",
+      "label": "approval",
+      "id": "FEATURE::approval"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#66"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "An enterprise tax ID field incorrectly retained validation errors when accounts switched tiers from Enterprise to SMB. The fix ensures these stale validation errors are cleared properly during tier transitions.",
+      "id": "CRM-328"
+    },
+    {
+      "node_type": "Feature",
+      "label": "tax_id",
+      "id": "FEATURE::tax_id"
+    },
+    {
+      "node_type": "Feature",
+      "label": "account_tier",
+      "id": "FEATURE::account_tier"
+    },
+    {
+      "node_type": "Feature",
+      "label": "validation_error",
+      "id": "FEATURE::validation_error"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-web-ui#100"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Resolved a build failure caused by lead identifier parameter typing in the Express 5 convert controller. Ensured that String(req.params.id) is explicitly used to handle array edge cases.",
+      "id": "CRM-329"
+    },
+    {
+      "node_type": "Feature",
+      "label": "express-5",
+      "id": "FEATURE::express-5"
+    },
+    {
+      "node_type": "Feature",
+      "label": "build-failure",
+      "id": "FEATURE::build-failure"
+    },
+    {
+      "node_type": "Feature",
+      "label": "typing",
+      "id": "FEATURE::typing"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#143"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Fixed a bug where lowercase account tier strings bypassed enterprise billing gates. The resolution normalizes the account tier to uppercase prior to comparison.",
+      "id": "BILL-106"
+    },
+    {
+      "node_type": "Feature",
+      "label": "case_sensitivity",
+      "id": "FEATURE::case_sensitivity"
+    },
+    {
+      "node_type": "Feature",
+      "label": "invoice_status",
+      "id": "FEATURE::invoice_status"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#48"
+    },
+    {
+      "node_type": "Deprecated",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 3,
+      "summary": "The public billing endpoint at /api/v1/invoices/create failed security review and was restricted to internal routes. The feature was updated during the 2025 hardening epic.",
+      "id": "CRM-404"
+    },
+    {
+      "node_type": "Feature",
+      "label": "security",
+      "id": "FEATURE::security"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/api/v1/invoices/create"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "Raises the enterprise finance approval threshold for deals to 50000. This formally supersedes previous documentation referencing the 25000 threshold.",
+      "id": "CRM-601"
+    },
+    {
+      "node_type": "Feature",
+      "label": "threshold",
+      "id": "FEATURE::threshold"
+    },
+    {
+      "node_type": "Feature",
+      "label": "enterprise",
+      "id": "FEATURE::enterprise"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#80"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "BILL-040"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "CRM-Finance-2026"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Email_Campaigns",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "This story introduces functionality to batch send marketing emails to lead segments using the marketing_leads table. It explicitly operates independently of the deal conversion workflow via the /api/v1/campaigns/{id}/send endpoint.",
+      "id": "CRM-801"
+    },
+    {
+      "node_type": "SubProject",
+      "id": "Email_Campaigns"
+    },
+    {
+      "node_type": "Feature",
+      "label": "batch_send",
+      "id": "FEATURE::batch_send"
+    },
+    {
+      "node_type": "Feature",
+      "label": "marketing_leads",
+      "id": "FEATURE::marketing_leads"
+    },
+    {
+      "node_type": "Feature",
+      "label": "email_campaigns",
+      "id": "FEATURE::email_campaigns"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "POST /api/v1/campaigns/{param}/send"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-email-api#12"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Email_Campaigns",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "The unsubscribe link on the winter email template resulted in a 404 error, violating CAN-SPAM compliance. The issue was resolved to ensure the unsubscribe action returns a 200 status code and correctly records user preferences.",
+      "id": "CRM-802"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Unsubscribe",
+      "id": "FEATURE::Unsubscribe"
+    },
+    {
+      "node_type": "Feature",
+      "label": "CAN-SPAM",
+      "id": "FEATURE::CAN-SPAM"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Winter_Template",
+      "id": "FEATURE::Winter_Template"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-email-api#15"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Email_Campaigns",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "This epic introduces A/B testing for email subject lines within nurture drip campaigns. The system must store variant assignments directly on the contact record.",
+      "id": "CRM-803"
+    },
+    {
+      "node_type": "Feature",
+      "label": "AB_testing",
+      "id": "FEATURE::AB_testing"
+    },
+    {
+      "node_type": "Feature",
+      "label": "subject_lines",
+      "id": "FEATURE::subject_lines"
+    },
+    {
+      "node_type": "Feature",
+      "label": "nurture_drip",
+      "id": "FEATURE::nurture_drip"
+    },
+    {
+      "node_type": "Feature",
+      "label": "marketing",
+      "id": "FEATURE::marketing"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Email_Campaigns",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "This story introduces analytics tracking for email campaigns through open pixels. It specifies that a request to the tracking endpoint will successfully record the email open event.",
+      "id": "CRM-804"
+    },
+    {
+      "node_type": "Feature",
+      "label": "email_tracking",
+      "id": "FEATURE::email_tracking"
+    },
+    {
+      "node_type": "Feature",
+      "label": "analytics",
+      "id": "FEATURE::analytics"
+    },
+    {
+      "node_type": "Feature",
+      "label": "open_pixels",
+      "id": "FEATURE::open_pixels"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "GET /track/open/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-email-api#8"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Email_Campaigns",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces a campaign calendar UI for marketing operations scheduling. It requires a month view accessible via the campaigns calendar endpoint.",
+      "id": "CRM-807"
+    },
+    {
+      "node_type": "Feature",
+      "label": "campaign-calendar",
+      "id": "FEATURE::campaign-calendar"
+    },
+    {
+      "node_type": "Feature",
+      "label": "marketing-ops",
+      "id": "FEATURE::marketing-ops"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/campaigns/calendar"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-email-ui#4"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Email_Campaigns",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces a one-time migration tool to import Mailchimp lists via CSV. The import process correctly creates marketing contacts instead of sales leads.",
+      "id": "CRM-809"
+    },
+    {
+      "node_type": "Feature",
+      "label": "import",
+      "id": "FEATURE::import"
+    },
+    {
+      "node_type": "Feature",
+      "label": "mailchimp",
+      "id": "FEATURE::mailchimp"
+    },
+    {
+      "node_type": "Feature",
+      "label": "migration",
+      "id": "FEATURE::migration"
+    },
+    {
+      "node_type": "Feature",
+      "label": "csv",
+      "id": "FEATURE::csv"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-email-api#2"
+    },
+    {
+      "node_type": "Bug_Edge_Case",
+      "source_type": "jira_or_doc",
+      "sub_project": "Email_Campaigns",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "A daylight saving time bug caused a timezone off-by-one error during scheduled email sends. The issue was resolved to ensure scheduled emails correctly utilize the account timezone.",
+      "id": "CRM-810"
+    },
+    {
+      "node_type": "Feature",
+      "label": "timezone",
+      "id": "FEATURE::timezone"
+    },
+    {
+      "node_type": "Feature",
+      "label": "scheduler",
+      "id": "FEATURE::scheduler"
+    },
+    {
+      "node_type": "Feature",
+      "label": "scheduled_sends",
+      "id": "FEATURE::scheduled_sends"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-email-api#20"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "This ticket outlines the implementation of the invoice detail drawer on the finance page. It specifies the backend-for-frontend endpoint and internal proxy requirements.",
+      "id": "CRM-502"
+    },
+    {
+      "node_type": "Feature",
+      "label": "drawer",
+      "id": "FEATURE::drawer"
+    },
+    {
+      "node_type": "Feature",
+      "label": "finance",
+      "id": "FEATURE::finance"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/invoices.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Retrieves a specific invoice from internal billing service"
+      ],
+      "status_codes": [
+        200,
+        502
+      ],
+      "id": "GET /api/v2/invoices/{param}"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Web_UI",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "This ticket specifies the user interface requirements for the lead creation form located at /leads/new. It details the integration with the POST /api/v2/leads endpoint to submit name, company, email, and source fields.",
+      "id": "CRM-536"
+    },
+    {
+      "node_type": "Feature",
+      "label": "Lead create form",
+      "id": "FEATURE::Lead create form"
+    },
+    {
+      "node_type": "Feature",
+      "label": "UI integration",
+      "id": "FEATURE::UI integration"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/api/v2/leads"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/leads/new"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "This story details the implementation of credit notes against invoices via a specific internal endpoint. It outlines error handling for unknown invoice IDs and specifies the expected return of a creditNoteId.",
+      "id": "BILL-112"
+    },
+    {
+      "node_type": "Feature",
+      "label": "credit-notes",
+      "id": "FEATURE::credit-notes"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "create_credit_note",
+      "business_rules": [
+        "Returns 404 if the referenced invoice does not exist"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "POST /internal/v1/credit-notes"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#72"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": true,
+      "relevance_score": 4,
+      "summary": "Implemented an account usage metering stub via the internal API endpoint to retrieve API calls, storage, and overage metrics for a given period. It supports tracking and reporting usage statistics per account ID.",
+      "id": "BILL-115"
+    },
+    {
+      "node_type": "Feature",
+      "label": "metering",
+      "id": "FEATURE::metering"
+    },
+    {
+      "node_type": "Feature",
+      "label": "usage",
+      "id": "FEATURE::usage"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "get_account_usage",
+      "business_rules": [
+        "Returns synthetic metered usage data for an account"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /internal/v1/usage/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-billing-service#74"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "This ticket details the implementation for fetching a single contact via the GET /api/v2/contacts/{id} endpoint. It specifies returning a 404 CONTACT_NOT_FOUND error when the contact is missing.",
+      "id": "CRM-451"
+    },
+    {
+      "node_type": "Feature",
+      "label": "fetch",
+      "id": "FEATURE::fetch"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/contacts.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if contact does not exist"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "GET /api/v2/contacts/{param}"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#199"
+    },
+    {
+      "node_type": "Feature_Spec",
+      "source_type": "jira_or_doc",
+      "sub_project": "Billing",
+      "is_potentially_stale": false,
+      "relevance_score": 4,
+      "summary": "Introduces a new BFF POST endpoint at /api/v2/invoices/{id}/approve for handling invoice approvals. It returns the updated invoice JSON from the billing service.",
+      "id": "CRM-503"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "crm-deals-api#206"
+    },
+    {
+      "node_type": "Architecture",
+      "source_type": "jira_or_doc",
+      "sub_project": "Leads_Deals",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "This document outlines the production architecture for converting qualified sales leads into deals and triggering automated invoices via internal microservices. It details active v2 APIs, component interactions, error handling, and business logic such as the enterprise finance approval threshold.",
+      "id": "Confluence_Lead_Conversion_Architecture"
+    },
+    {
+      "node_type": "Feature",
+      "label": "invoice-generation",
+      "id": "FEATURE::invoice-generation"
+    },
+    {
+      "node_type": "Feature",
+      "label": "architecture",
+      "id": "FEATURE::architecture"
+    },
+    {
+      "node_type": "Feature",
+      "label": "enterprise-validation",
+      "id": "FEATURE::enterprise-validation"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "POST /api/v1/leads/convert"
+    },
+    {
+      "node_type": "QA_Standard",
+      "source_type": "jira_or_doc",
+      "sub_project": "Cross_System",
+      "is_potentially_stale": false,
+      "relevance_score": 5,
+      "summary": "This document defines the mandatory QA test case standards, required fields, Gherkin formatting rules, and negative test categories for CRM engineering stories. It establishes cross-repo traceability and definition of done criteria for features across leads, deals, and billing.",
+      "id": "GDrive_CRM_QA_Standards"
+    },
+    {
+      "node_type": "SubProject",
+      "id": "Cross_System"
+    },
+    {
+      "node_type": "Feature",
+      "label": "qa-standards",
+      "id": "FEATURE::qa-standards"
+    },
+    {
+      "node_type": "Feature",
+      "label": "gherkin",
+      "id": "FEATURE::gherkin"
+    },
+    {
+      "node_type": "Feature",
+      "label": "negative-testing",
+      "id": "FEATURE::negative-testing"
+    },
+    {
+      "node_type": "Feature",
+      "label": "definition-of-done",
+      "id": "FEATURE::definition-of-done"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/internal/v1/invoices/draft"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/api/v2/invoices/{param}/approve"
+    },
+    {
+      "node_type": "Referenced_Artifact",
+      "id": "/internal/v1/*"
+    },
+    {
+      "node_type": "Repository",
+      "source_type": "code",
+      "sub_project": "Billing",
+      "summary": "Internal CRM billing and invoice drafting service handling subscription lifecycles, payment intents, tax rates, and finance approvals for enterprise deals. It provides FastAPI endpoints for managing invoices, payments, subscriptions, and credit notes.",
+      "id": "crm-billing-service"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "health",
+      "business_rules": [
+        "Returns service health status"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /health"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "approve_invoice",
+      "business_rules": [
+        "Returns 404 if invoice not found",
+        "Returns 409 if invoice is not pending approval"
+      ],
+      "status_codes": [
+        200,
+        404,
+        409
+      ],
+      "id": "POST /internal/v1/invoices/{param}/approve"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "get_payment",
+      "business_rules": [
+        "Returns payment record by ID; returns 404 if not found"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "GET /internal/v1/payments/{param}"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "list_subscriptions",
+      "business_rules": [
+        "Lists all subscriptions"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "GET /internal/v1/subscriptions"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-billing-service",
+      "file_path": "app/main.py",
+      "handler": "create_subscription",
+      "business_rules": [
+        "Creates a subscription with ACTIVE status"
+      ],
+      "status_codes": [
+        200
+      ],
+      "id": "POST /internal/v1/subscriptions"
+    },
+    {
+      "node_type": "Repository",
+      "source_type": "code",
+      "sub_project": "Leads_Deals",
+      "summary": "The crm-deals-api repository provides an Express backend service responsible for CRM lead conversion, deal orchestration, and acting as a BFF over internal billing services. It supports comprehensive management of leads, accounts, contacts, pipeline stages, and reporting metrics.",
+      "id": "crm-deals-api"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "source_type": "code",
+      "repo": "crm-deals-api",
+      "file_path": "src/routes/leads.ts",
+      "handler": "anonymous",
+      "business_rules": [
+        "Returns 404 if lead is not found"
+      ],
+      "status_codes": [
+        200,
+        404
+      ],
+      "id": "GET /api/v2/leads/{param}"
+    },
+    {
+      "node_type": "Repository",
+      "source_type": "code",
+      "sub_project": "Web_UI",
+      "summary": "This repository provides the React-based frontend single-page application for the CRM system, offering UI routes and forms for managing leads, deals, accounts, contacts, tasks, and invoices. It communicates with backend services via Vite proxy configuration and client fetch utilities.",
+      "id": "crm-web-ui"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/HomePage.tsx",
+      "component": "HomePage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/DashboardPage.tsx",
+      "component": "DashboardPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/dashboard"
+    },
+    {
+      "node_type": "API_Endpoint",
+      "id": "GET /api/v2/tasks?completed=false"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/LeadsListPage.tsx",
+      "component": "LeadsListPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/leads"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/LeadDetailPage.tsx",
+      "component": "LeadDetailPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/leads/:id"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/ConvertLeadPage.tsx",
+      "component": "ConvertLeadPage",
+      "form_fields": [
+        "dealValue",
+        "currency",
+        "accountTier",
+        "autoInvoice",
+        "taxId"
+      ],
+      "client_validations": [
+        "Deal value is required and must be greater than zero",
+        "Currency must be USD, EUR, or GBP",
+        "Enterprise accounts require dealValue >= 10,000 and a taxId"
+      ],
+      "id": "UI::crm-web-ui::/leads/:id/convert"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/DealsPipelinePage.tsx",
+      "component": "DealsPipelinePage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/deals"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/DealDetailPage.tsx",
+      "component": "DealDetailPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/deals/:id"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/AccountsPage.tsx",
+      "component": "AccountsPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/accounts"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/AccountDetailPage.tsx",
+      "component": "AccountDetailPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/accounts/:id"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/ContactsPage.tsx",
+      "component": "ContactsPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/contacts"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/TasksPage.tsx",
+      "component": "TasksPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/tasks"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/InvoicesPage.tsx",
+      "component": "InvoicesPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/invoices"
+    },
+    {
+      "node_type": "UI_Route",
+      "source_type": "code",
+      "repo": "crm-web-ui",
+      "file_path": "src/pages/SettingsPage.tsx",
+      "component": "SettingsPage",
+      "form_fields": [],
+      "client_validations": [],
+      "id": "UI::crm-web-ui::/settings"
+    }
+  ],
+  "edges": [
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-215",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-215",
+      "target": "FEATURE::leads"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-215",
+      "target": "FEATURE::deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-215",
+      "target": "FEATURE::conversion"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-215",
+      "target": "FEATURE::api"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-215",
+      "target": "POST /api/v2/leads/{param}/convert"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-215",
+      "target": "POST /internal/v1/invoices/draft"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-215",
+      "target": "crm-deals-api#142"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /api/v2/leads/{param}/convert",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "CALLS",
+      "source": "POST /api/v2/leads/{param}/convert",
+      "target": "POST /internal/v1/invoices/draft"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /internal/v1/invoices/draft",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-312",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-312",
+      "target": "FEATURE::lead_convert_modal"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-312",
+      "target": "FEATURE::react_modal"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-312",
+      "target": "FEATURE::enterprise_tier"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-312",
+      "target": "crm-web-ui#88"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-312",
+      "target": "/api/v2/leads/{param}/convert"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-088",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-088",
+      "target": "FEATURE::finance_approval"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-088",
+      "target": "FEATURE::enterprise_tier"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-088",
+      "target": "FEATURE::invoice_draft"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-088",
+      "target": "POST /internal/v1/invoices/draft"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-088",
+      "target": "crm-billing-service#56"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-501",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-501",
+      "target": "FEATURE::invoice-bff"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-501",
+      "target": "FEATURE::proxy"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-501",
+      "target": "FEATURE::finance-ui"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-501",
+      "target": "GET /api/v2/invoices"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-501",
+      "target": "GET /internal/v1/invoices"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-501",
+      "target": "POST /api/v2/invoices/{param}/approve"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-501",
+      "target": "crm-deals-api#201"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/invoices",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "CALLS",
+      "source": "GET /api/v2/invoices",
+      "target": "GET /internal/v1/invoices"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /internal/v1/invoices",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /api/v2/invoices/{param}/approve",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "CALLS",
+      "source": "POST /api/v2/invoices/{param}/approve",
+      "target": "POST /internal/v1/invoices/{param}/approve"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-525",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-525",
+      "target": "FEATURE::Invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-525",
+      "target": "FEATURE::Finance"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-525",
+      "target": "FEATURE::Approval"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-525",
+      "target": "GET /api/v2/invoices"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-525",
+      "target": "crm-web-ui#104"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-420",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-420",
+      "target": "FEATURE::leads"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-420",
+      "target": "FEATURE::filtering"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-420",
+      "target": "FEATURE::api"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-420",
+      "target": "GET /api/v2/leads"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-420",
+      "target": "crm-deals-api#178"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/leads",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-421",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-421",
+      "target": "FEATURE::lead-capture"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-421",
+      "target": "FEATURE::api"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-421",
+      "target": "FEATURE::validation"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-421",
+      "target": "POST /api/v2/leads"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-421",
+      "target": "crm-deals-api#179"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /api/v2/leads",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-422",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-422",
+      "target": "FEATURE::lead_status"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-422",
+      "target": "FEATURE::lead_owner"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-422",
+      "target": "FEATURE::disqualify_lead"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-422",
+      "target": "FEATURE::qualify_lead"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-422",
+      "target": "PATCH /api/v2/leads/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-422",
+      "target": "crm-deals-api#180"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "PATCH /api/v2/leads/{param}",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-423",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-423",
+      "target": "FEATURE::activity timeline"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-423",
+      "target": "FEATURE::lead detail"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-423",
+      "target": "FEATURE::api"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-423",
+      "target": "GET /api/v2/leads/{param}/activities"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-423",
+      "target": "crm-deals-api#181"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/leads/{param}/activities",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-424",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-424",
+      "target": "FEATURE::lead_notes"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-424",
+      "target": "FEATURE::api_v2"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-424",
+      "target": "POST /api/v2/leads/{param}/notes"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-424",
+      "target": "crm-deals-api#182"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /api/v2/leads/{param}/notes",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-430",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-430",
+      "target": "FEATURE::deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-430",
+      "target": "FEATURE::stage_filter"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-430",
+      "target": "FEATURE::pipeline"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-430",
+      "target": "GET /api/v2/deals"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-430",
+      "target": "crm-deals-api#190"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/deals",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-431",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-431",
+      "target": "FEATURE::deal_detail"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-431",
+      "target": "FEATURE::lead_enrichment"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-431",
+      "target": "FEATURE::api_v2"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-431",
+      "target": "GET /api/v2/deals/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-431",
+      "target": "crm-deals-api#191"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/deals/{param}",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-432",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-432",
+      "target": "FEATURE::deal_pipeline"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-432",
+      "target": "FEATURE::stage_update"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-432",
+      "target": "PATCH /api/v2/deals/{param}/stage"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-432",
+      "target": "crm-deals-api#192"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "PATCH /api/v2/deals/{param}/stage",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-440",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-440",
+      "target": "FEATURE::accounts"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-440",
+      "target": "FEATURE::conversion_linking"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-440",
+      "target": "GET /api/v2/accounts"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-440",
+      "target": "POST /api/v2/accounts"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-440",
+      "target": "crm-deals-api#195"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/accounts",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /api/v2/accounts",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-442",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-442",
+      "target": "FEATURE::Account 360"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-442",
+      "target": "FEATURE::Contacts API"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-442",
+      "target": "GET /api/v2/accounts/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-442",
+      "target": "crm-deals-api#196"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/accounts/{param}",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-450",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-450",
+      "target": "FEATURE::contacts"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-450",
+      "target": "FEATURE::picker"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-450",
+      "target": "FEATURE::account_filter"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-450",
+      "target": "GET /api/v2/contacts"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-450",
+      "target": "crm-deals-api#198"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/contacts",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-460",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-460",
+      "target": "FEATURE::tasks"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-460",
+      "target": "FEATURE::lead-management"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-460",
+      "target": "FEATURE::deal-management"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-460",
+      "target": "FEATURE::account-management"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-460",
+      "target": "GET /api/v2/tasks"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-460",
+      "target": "POST /api/v2/tasks"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-460",
+      "target": "crm-deals-api#200"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/tasks",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /api/v2/tasks",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-462",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-462",
+      "target": "FEATURE::tasks"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-462",
+      "target": "FEATURE::ui"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-462",
+      "target": "FEATURE::completion"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-462",
+      "target": "PATCH /api/v2/tasks/{param}/complete"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-462",
+      "target": "crm-deals-api#202"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "PATCH /api/v2/tasks/{param}/complete",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-441",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-441",
+      "target": "FEATURE::dashboard"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-441",
+      "target": "FEATURE::pipeline"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-441",
+      "target": "FEATURE::kpi"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-441",
+      "target": "GET /api/v2/pipeline/summary"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-441",
+      "target": "crm-deals-api#203"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/pipeline/summary",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-452",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-452",
+      "target": "FEATURE::conversion_metrics"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-452",
+      "target": "FEATURE::exec_reporting"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-452",
+      "target": "FEATURE::api_v2"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-452",
+      "target": "GET /api/v2/reports/conversion-metrics"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-452",
+      "target": "crm-deals-api#204"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/reports/conversion-metrics",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-409",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-409",
+      "target": "FEATURE::session"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-409",
+      "target": "FEATURE::user"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-409",
+      "target": "FEATURE::api"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-409",
+      "target": "FEATURE::dashboard"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-409",
+      "target": "GET /api/v2/users/me"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-409",
+      "target": "crm-deals-api#170"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/users/me",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-518",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-518",
+      "target": "FEATURE::webhook"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-518",
+      "target": "FEATURE::integration"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-518",
+      "target": "FEATURE::smoke_test"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-518",
+      "target": "POST /api/v2/webhooks/test"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-518",
+      "target": "crm-deals-api#210"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /api/v2/webhooks/test",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-530",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-530",
+      "target": "FEATURE::App_Shell"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-530",
+      "target": "FEATURE::Entity_Pages"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-530",
+      "target": "FEATURE::Navigation"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-530",
+      "target": "FEATURE::Dashboard"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-531",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-531",
+      "target": "FEATURE::dashboard"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-531",
+      "target": "FEATURE::pipeline"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-531",
+      "target": "FEATURE::metrics"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-531",
+      "target": "GET /api/v2/users/me"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-531",
+      "target": "pipeline/summary"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-531",
+      "target": "reports/conversion-metrics"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-531",
+      "target": "crm-web-ui#110"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-532",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-532",
+      "target": "FEATURE::leads"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-532",
+      "target": "FEATURE::lead grid"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-532",
+      "target": "FEATURE::timeline"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-532",
+      "target": "GET /api/v2/leads"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-532",
+      "target": "crm-web-ui#111"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-533",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-533",
+      "target": "FEATURE::deals_pipeline"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-533",
+      "target": "FEATURE::deal_board"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-533",
+      "target": "FEATURE::stage_filtering"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-533",
+      "target": "/deals"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-533",
+      "target": "/deals/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-533",
+      "target": "crm-web-ui#112"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-534",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-534",
+      "target": "FEATURE::accounts"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-534",
+      "target": "FEATURE::contacts"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-534",
+      "target": "FEATURE::account_360_lite"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-534",
+      "target": "/accounts"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-534",
+      "target": "/accounts/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-534",
+      "target": "/contacts"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-534",
+      "target": "crm-web-ui#113"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-535",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-535",
+      "target": "FEATURE::tasks"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-535",
+      "target": "FEATURE::grid"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-535",
+      "target": "FEATURE::patch"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-535",
+      "target": "/tasks"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-535",
+      "target": "crm-web-ui#114"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-287",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-287",
+      "target": "FEATURE::vite"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-287",
+      "target": "FEATURE::dev_proxy"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-287",
+      "target": "FEATURE::routing"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-287",
+      "target": "crm-web-ui#72"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-287",
+      "target": "/api"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-071",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-071",
+      "target": "FEATURE::Pydantic"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-071",
+      "target": "FEATURE::camelCase"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-071",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-071",
+      "target": "FEATURE::interop"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-071",
+      "target": "GET /internal/v1/invoices/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-071",
+      "target": "crm-billing-service#40"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /internal/v1/invoices/{param}",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-090",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-090",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-090",
+      "target": "FEATURE::pagination"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-090",
+      "target": "FEATURE::bff"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-090",
+      "target": "GET /internal/v1/invoices"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-090",
+      "target": "crm-billing-service#58"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-091",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-091",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-091",
+      "target": "FEATURE::finance_approval"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-091",
+      "target": "POST /internal/v1/invoices/{param}/finalize"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-091",
+      "target": "crm-billing-service#59"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /internal/v1/invoices/{param}/finalize",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-102",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-102",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-102",
+      "target": "FEATURE::finance-approval"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-102",
+      "target": "crm-billing-service#61"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-102",
+      "target": "/internal/v1/invoices/{param}/approve"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-103",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-103",
+      "target": "FEATURE::payment_intent"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-103",
+      "target": "FEATURE::invoice"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-103",
+      "target": "FEATURE::payment_collection"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-103",
+      "target": "POST /internal/v1/payments/intent"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-103",
+      "target": "crm-billing-service#62"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /internal/v1/payments/intent",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-110",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-110",
+      "target": "FEATURE::subscription"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-110",
+      "target": "FEATURE::crud"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-110",
+      "target": "FEATURE::expansion_revenue"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-110",
+      "target": "/internal/v1/subscriptions"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-110",
+      "target": "crm-billing-service#70"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-113",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-113",
+      "target": "FEATURE::tax-rates"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-113",
+      "target": "FEATURE::quoting"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-113",
+      "target": "FEATURE::internal-api"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-113",
+      "target": "GET /internal/v1/tax-rates"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-113",
+      "target": "crm-billing-service#75"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /internal/v1/tax-rates",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-187",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-187",
+      "target": "FEATURE::billingClient"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-187",
+      "target": "FEATURE::draftInvoice"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-187",
+      "target": "FEATURE::HTTP client"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-187",
+      "target": "crm-deals-api#150"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-104",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-104",
+      "target": "FEATURE::fixtures"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-104",
+      "target": "FEATURE::integration-tests"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-104",
+      "target": "FEATURE::leads"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-104",
+      "target": "GET /api/v2/leads/lead_7f3a9c"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-104",
+      "target": "crm-deals-api#120"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-198",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-198",
+      "target": "FEATURE::lead-conversion"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-198",
+      "target": "FEATURE::conflict-handling"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-198",
+      "target": "FEATURE::error-status"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-198",
+      "target": "crm-deals-api#145"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-198",
+      "target": "CRM-319"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-319",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-319",
+      "target": "FEATURE::Enterprise Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-319",
+      "target": "FEATURE::Validation"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-319",
+      "target": "FEATURE::Invoices"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-319",
+      "target": "crm-deals-api#149"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-317",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-317",
+      "target": "FEATURE::convert_modal"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-317",
+      "target": "FEATURE::duplicate_submission"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-317",
+      "target": "FEATURE::ui_buttons"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-317",
+      "target": "crm-web-ui#95"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-318",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-318",
+      "target": "FEATURE::tax-id"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-318",
+      "target": "FEATURE::error-handling"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-318",
+      "target": "FEATURE::enterprise-conversion"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-318",
+      "target": "crm-deals-api#148"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-320",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-320",
+      "target": "FEATURE::billing_timeout"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-320",
+      "target": "FEATURE::error_handling"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-320",
+      "target": "FEATURE::deal_creation"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-320",
+      "target": "crm-deals-api#155"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-321",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-321",
+      "target": "FEATURE::deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-321",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-321",
+      "target": "FEATURE::error_handling"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-054",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-054",
+      "target": "FEATURE::currency"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-054",
+      "target": "FEATURE::validation"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-054",
+      "target": "FEATURE::draft"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-054",
+      "target": "crm-billing-service#42"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-323",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-323",
+      "target": "FEATURE::ui_error_handling"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-323",
+      "target": "FEATURE::conversion_failure"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-323",
+      "target": "crm-web-ui#98"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-324",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-324",
+      "target": "FEATURE::guard"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-324",
+      "target": "FEATURE::lead_status"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-324",
+      "target": "FEATURE::422_error"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-324",
+      "target": "crm-deals-api#188"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-105",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-105",
+      "target": "FEATURE::payment_intent"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-105",
+      "target": "FEATURE::draft_invoice"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-105",
+      "target": "FEATURE::error_handling"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-105",
+      "target": "crm-billing-service#64"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-325",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-325",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-325",
+      "target": "FEATURE::empty_state"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-325",
+      "target": "FEATURE::error_handling"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-325",
+      "target": "crm-web-ui#102"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-326",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-326",
+      "target": "FEATURE::lead-conversion"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-326",
+      "target": "FEATURE::deals-pipeline"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-326",
+      "target": "FEATURE::dealsDb"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-326",
+      "target": "crm-deals-api#205"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-326",
+      "target": "GET /api/v2/deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-327",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-327",
+      "target": "FEATURE::invoice"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-327",
+      "target": "FEATURE::approval"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-327",
+      "target": "FEATURE::error_handling"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-327",
+      "target": "crm-billing-service#66"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-328",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-328",
+      "target": "FEATURE::tax_id"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-328",
+      "target": "FEATURE::account_tier"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-328",
+      "target": "FEATURE::validation_error"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-328",
+      "target": "crm-web-ui#100"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-329",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-329",
+      "target": "FEATURE::leads"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-329",
+      "target": "FEATURE::express-5"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-329",
+      "target": "FEATURE::build-failure"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-329",
+      "target": "FEATURE::typing"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-329",
+      "target": "crm-deals-api#143"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-106",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-106",
+      "target": "FEATURE::case_sensitivity"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-106",
+      "target": "FEATURE::account_tier"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-106",
+      "target": "FEATURE::invoice_status"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-106",
+      "target": "crm-billing-service#48"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-404",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-404",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-404",
+      "target": "FEATURE::security"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-404",
+      "target": "FEATURE::api"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-404",
+      "target": "/api/v1/invoices/create"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-601",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-601",
+      "target": "FEATURE::finance_approval"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-601",
+      "target": "FEATURE::threshold"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-601",
+      "target": "FEATURE::enterprise"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-601",
+      "target": "crm-billing-service#80"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-601",
+      "target": "BILL-088"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-601",
+      "target": "BILL-040"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-601",
+      "target": "CRM-Finance-2026"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-801",
+      "target": "Email_Campaigns"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-801",
+      "target": "FEATURE::batch_send"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-801",
+      "target": "FEATURE::marketing_leads"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-801",
+      "target": "FEATURE::email_campaigns"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-801",
+      "target": "POST /api/v1/campaigns/{param}/send"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-801",
+      "target": "crm-email-api#12"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-802",
+      "target": "Email_Campaigns"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-802",
+      "target": "FEATURE::Unsubscribe"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-802",
+      "target": "FEATURE::CAN-SPAM"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-802",
+      "target": "FEATURE::Winter_Template"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-802",
+      "target": "crm-email-api#15"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-803",
+      "target": "Email_Campaigns"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-803",
+      "target": "FEATURE::AB_testing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-803",
+      "target": "FEATURE::subject_lines"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-803",
+      "target": "FEATURE::nurture_drip"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-803",
+      "target": "FEATURE::marketing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-804",
+      "target": "Email_Campaigns"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-804",
+      "target": "FEATURE::email_tracking"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-804",
+      "target": "FEATURE::analytics"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-804",
+      "target": "FEATURE::open_pixels"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-804",
+      "target": "GET /track/open/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-804",
+      "target": "crm-email-api#8"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-807",
+      "target": "Email_Campaigns"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-807",
+      "target": "FEATURE::campaign-calendar"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-807",
+      "target": "FEATURE::marketing-ops"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-807",
+      "target": "FEATURE::ui"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-807",
+      "target": "/campaigns/calendar"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-807",
+      "target": "crm-email-ui#4"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-809",
+      "target": "Email_Campaigns"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-809",
+      "target": "FEATURE::import"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-809",
+      "target": "FEATURE::mailchimp"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-809",
+      "target": "FEATURE::migration"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-809",
+      "target": "FEATURE::csv"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-809",
+      "target": "crm-email-api#2"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-810",
+      "target": "Email_Campaigns"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-810",
+      "target": "FEATURE::timezone"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-810",
+      "target": "FEATURE::scheduler"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-810",
+      "target": "FEATURE::scheduled_sends"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-810",
+      "target": "crm-email-api#20"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-502",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-502",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-502",
+      "target": "FEATURE::drawer"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-502",
+      "target": "FEATURE::finance"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-502",
+      "target": "GET /api/v2/invoices/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-502",
+      "target": "GET /internal/v1/invoices/{param}"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/invoices/{param}",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "CALLS",
+      "source": "GET /api/v2/invoices/{param}",
+      "target": "GET /internal/v1/invoices/{param}"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-536",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-536",
+      "target": "FEATURE::Lead create form"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-536",
+      "target": "FEATURE::UI integration"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-536",
+      "target": "/api/v2/leads"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-536",
+      "target": "/leads/new"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-112",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-112",
+      "target": "FEATURE::credit-notes"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-112",
+      "target": "FEATURE::invoices"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-112",
+      "target": "POST /internal/v1/credit-notes"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-112",
+      "target": "crm-billing-service#72"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /internal/v1/credit-notes",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "BILL-115",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-115",
+      "target": "FEATURE::metering"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-115",
+      "target": "FEATURE::usage"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "BILL-115",
+      "target": "FEATURE::internal-api"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-115",
+      "target": "GET /internal/v1/usage/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "BILL-115",
+      "target": "crm-billing-service#74"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /internal/v1/usage/{param}",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-451",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-451",
+      "target": "FEATURE::contacts"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-451",
+      "target": "FEATURE::api"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-451",
+      "target": "FEATURE::fetch"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-451",
+      "target": "GET /api/v2/contacts/{param}"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-451",
+      "target": "crm-deals-api#199"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/contacts/{param}",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "CRM-503",
+      "target": "Billing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-503",
+      "target": "FEATURE::invoice"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-503",
+      "target": "FEATURE::approval"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "CRM-503",
+      "target": "FEATURE::bff"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-503",
+      "target": "POST /api/v2/invoices/{param}/approve"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "CRM-503",
+      "target": "crm-deals-api#206"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "FEATURE::lead-conversion"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "FEATURE::invoice-generation"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "FEATURE::bff"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "FEATURE::architecture"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "FEATURE::enterprise-validation"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "POST /api/v2/leads/{param}/convert"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "GET /api/v2/invoices"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "POST /api/v2/invoices/{param}/approve"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "POST /internal/v1/invoices/draft"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "Confluence_Lead_Conversion_Architecture",
+      "target": "POST /api/v1/leads/convert"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "Cross_System"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "FEATURE::qa-standards"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "FEATURE::gherkin"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "FEATURE::negative-testing"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "FEATURE::security"
+    },
+    {
+      "relation": "DEFINES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "FEATURE::definition-of-done"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "/api/v2/leads/{param}/convert"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "/internal/v1/invoices/draft"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "/api/v2/invoices/{param}/approve"
+    },
+    {
+      "relation": "REFERENCES",
+      "source": "GDrive_CRM_QA_Standards",
+      "target": "/internal/v1/*"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "crm-billing-service",
+      "target": "Billing"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-billing-service",
+      "target": "BILL-088"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-billing-service",
+      "target": "BILL-102"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-billing-service",
+      "target": "BILL-115"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "GET /health"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "GET /internal/v1/invoices"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "POST /internal/v1/invoices/draft"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "GET /internal/v1/invoices/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "POST /internal/v1/invoices/{param}/finalize"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "POST /internal/v1/invoices/{param}/approve"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "POST /internal/v1/payments/intent"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "GET /internal/v1/payments/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "GET /internal/v1/subscriptions"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "POST /internal/v1/subscriptions"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "POST /internal/v1/credit-notes"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "GET /internal/v1/tax-rates"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-billing-service",
+      "target": "GET /internal/v1/usage/{param}"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /health",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /internal/v1/invoices/{param}/approve",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /internal/v1/payments/{param}",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /internal/v1/subscriptions",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "POST /internal/v1/subscriptions",
+      "target": "Billing"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "crm-deals-api",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-deals-api",
+      "target": "CRM-104"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-deals-api",
+      "target": "CRM-215"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-deals-api",
+      "target": "CRM-409"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-deals-api",
+      "target": "CRM-441"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-deals-api",
+      "target": "CRM-452"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-deals-api",
+      "target": "CRM-501"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-deals-api",
+      "target": "CRM-518"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "POST /api/v2/leads/{param}/convert"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/accounts"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "POST /api/v2/accounts"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/accounts/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/contacts"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/contacts/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/deals"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/deals/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "PATCH /api/v2/deals/{param}/stage"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/invoices"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/invoices/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "POST /api/v2/invoices/{param}/approve"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/leads"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "POST /api/v2/leads"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/leads/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "PATCH /api/v2/leads/{param}"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/leads/{param}/activities"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "POST /api/v2/leads/{param}/notes"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/pipeline/summary"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/reports/conversion-metrics"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/tasks"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "POST /api/v2/tasks"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "PATCH /api/v2/tasks/{param}/complete"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "GET /api/v2/users/me"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-deals-api",
+      "target": "POST /api/v2/webhooks/test"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "GET /api/v2/leads/{param}",
+      "target": "Leads_Deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "crm-web-ui",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-web-ui",
+      "target": "CRM-312"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-web-ui",
+      "target": "BILL-088"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "source": "crm-web-ui",
+      "target": "CRM-518"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/dashboard"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/leads"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/leads/:id"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/leads/:id/convert"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/deals"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/deals/:id"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/accounts"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/accounts/:id"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/contacts"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/tasks"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/invoices"
+    },
+    {
+      "relation": "CONTAINS",
+      "source": "crm-web-ui",
+      "target": "UI::crm-web-ui::/settings"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/dashboard",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/dashboard",
+      "target": "GET /api/v2/users/me"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/dashboard",
+      "target": "GET /api/v2/reports/conversion-metrics"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/dashboard",
+      "target": "GET /api/v2/tasks?completed=false"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/dashboard",
+      "target": "GET /api/v2/pipeline/summary"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/leads",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/leads",
+      "target": "GET /api/v2/leads"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/leads/:id",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/leads/:id",
+      "target": "GET /api/v2/leads/{param}"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/leads/:id",
+      "target": "GET /api/v2/leads/{param}/activities"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/leads/:id/convert",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/leads/:id/convert",
+      "target": "GET /api/v2/leads/{param}"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/leads/:id/convert",
+      "target": "POST /api/v2/leads/{param}/convert"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/deals",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/deals",
+      "target": "GET /api/v2/deals"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/deals/:id",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/deals/:id",
+      "target": "GET /api/v2/deals/{param}"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/deals/:id",
+      "target": "PATCH /api/v2/deals/{param}/stage"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/accounts",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/accounts",
+      "target": "GET /api/v2/accounts"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/accounts/:id",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/accounts/:id",
+      "target": "GET /api/v2/accounts/{param}"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/contacts",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/contacts",
+      "target": "GET /api/v2/contacts"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/tasks",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/tasks",
+      "target": "GET /api/v2/tasks?completed=false"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/tasks",
+      "target": "PATCH /api/v2/tasks/{param}/complete"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/invoices",
+      "target": "Web_UI"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/invoices",
+      "target": "GET /api/v2/invoices"
+    },
+    {
+      "relation": "CALLS",
+      "source": "UI::crm-web-ui::/invoices",
+      "target": "POST /api/v2/invoices/{param}/approve"
+    },
+    {
+      "relation": "BELONGS_TO",
+      "source": "UI::crm-web-ui::/settings",
+      "target": "Web_UI"
+    }
+  ]
+}

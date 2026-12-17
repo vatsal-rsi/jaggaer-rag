@@ -1,0 +1,8 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "low_relevance_max": 2,
+  "corpus_size": 102,
+  "classified": 102,
+  "kept": 71,
+  "dropped": 31
+}

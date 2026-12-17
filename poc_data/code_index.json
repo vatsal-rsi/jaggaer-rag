@@ -1,0 +1,738 @@
+[
+  {
+    "repo_name": "crm-billing-service",
+    "sub_project": "Billing",
+    "summary": "Internal CRM billing and invoice drafting service handling subscription lifecycles, payment intents, tax rates, and finance approvals for enterprise deals. It provides FastAPI endpoints for managing invoices, payments, subscriptions, and credit notes.",
+    "ui_routes": [],
+    "api_endpoints": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "handler_name": "health",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns service health status"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/internal/v1/invoices",
+        "handler_name": "list_invoices",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Lists all stored internal invoices"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/internal/v1/invoices/draft",
+        "handler_name": "create_draft_invoice",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Currency must be one of USD, EUR, or GBP; returns 422 otherwise",
+          "Enterprise deals with deal_value > 50,000 require finance approval (status PENDING_FINANCE_APPROVAL)"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          422
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/internal/v1/invoices/{invoice_id}",
+        "handler_name": "get_invoice",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns invoice record by ID; returns 404 if not found"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/internal/v1/invoices/{invoice_id}/finalize",
+        "handler_name": "finalize_invoice",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns 404 if invoice not found",
+          "Returns 409 if invoice requires finance approval before finalization"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404,
+          409
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/internal/v1/invoices/{invoice_id}/approve",
+        "handler_name": "approve_invoice",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns 404 if invoice not found",
+          "Returns 409 if invoice is not pending approval"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404,
+          409
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/internal/v1/payments/intent",
+        "handler_name": "create_payment_intent",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns 404 if invoice not found",
+          "Returns 422 if invoice is not finalized before payment creation"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404,
+          422
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/internal/v1/payments/{payment_id}",
+        "handler_name": "get_payment",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns payment record by ID; returns 404 if not found"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/internal/v1/subscriptions",
+        "handler_name": "list_subscriptions",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Lists all subscriptions"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/internal/v1/subscriptions",
+        "handler_name": "create_subscription",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Creates a subscription with ACTIVE status"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/internal/v1/credit-notes",
+        "handler_name": "create_credit_note",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns 404 if the referenced invoice does not exist"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/internal/v1/tax-rates",
+        "handler_name": "get_tax_rates",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns regional tax rates"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/internal/v1/usage/{account_id}",
+        "handler_name": "get_account_usage",
+        "file_path": "app/main.py",
+        "business_rules": [
+          "Returns synthetic metered usage data for an account"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      }
+    ],
+    "referenced_jira_ids": [
+      "BILL-088",
+      "BILL-102",
+      "BILL-115"
+    ]
+  },
+  {
+    "repo_name": "crm-deals-api",
+    "sub_project": "Leads_Deals",
+    "summary": "The crm-deals-api repository provides an Express backend service responsible for CRM lead conversion, deal orchestration, and acting as a BFF over internal billing services. It supports comprehensive management of leads, accounts, contacts, pipeline stages, and reporting metrics.",
+    "ui_routes": [],
+    "api_endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/v2/leads/:id/convert",
+        "handler_name": "convertLead",
+        "file_path": "src/controllers/leadConversionController.ts",
+        "business_rules": [
+          "Lead must exist; returns 404 if not found",
+          "Lead status must not be CONVERTED or DISQUALIFIED; returns 409 if so",
+          "Lead status must be QUALIFIED; returns 422 if not",
+          "Request body fields must pass Zod schema validation; returns 400 on failure",
+          "Enterprise tier requires dealValue >= 10000; returns 422 if not met",
+          "Enterprise tier requires a non-empty taxId; returns 422 if missing"
+        ],
+        "downstream_calls": [
+          "POST /internal/v1/invoices/draft"
+        ],
+        "status_codes": [
+          201,
+          400,
+          404,
+          409,
+          422,
+          502
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/accounts",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/accounts.ts",
+        "business_rules": [
+          "Supports filtering accounts by tier query parameter case-insensitively"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/accounts",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/accounts.ts",
+        "business_rules": [
+          "Validates body fields using Zod schema; returns 400 on validation error"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          201,
+          400
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/accounts/:id",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/accounts.ts",
+        "business_rules": [
+          "Returns 404 if account does not exist"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/contacts",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/contacts.ts",
+        "business_rules": [
+          "Supports filtering contacts by accountId query parameter"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/contacts/:id",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/contacts.ts",
+        "business_rules": [
+          "Returns 404 if contact does not exist"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/deals",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/deals.ts",
+        "business_rules": [
+          "Supports filtering deals by stage query parameter case-insensitively"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/deals/:id",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/deals.ts",
+        "business_rules": [
+          "Returns 404 if deal does not exist"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/deals/:id/stage",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/deals.ts",
+        "business_rules": [
+          "Returns 404 if deal does not exist",
+          "Validates stage field against allowed enum values using Zod; returns 400 on failure"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          400,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/invoices",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/invoices.ts",
+        "business_rules": [
+          "Lists invoices from internal billing service"
+        ],
+        "downstream_calls": [
+          "GET /internal/v1/invoices"
+        ],
+        "status_codes": [
+          200,
+          502
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/invoices/:id",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/invoices.ts",
+        "business_rules": [
+          "Retrieves a specific invoice from internal billing service"
+        ],
+        "downstream_calls": [
+          "GET /internal/v1/invoices/{id}"
+        ],
+        "status_codes": [
+          200,
+          502
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/invoices/:id/approve",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/invoices.ts",
+        "business_rules": [
+          "Approves an invoice via internal billing service"
+        ],
+        "downstream_calls": [
+          "POST /internal/v1/invoices/{id}/approve"
+        ],
+        "status_codes": [
+          200,
+          502
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/leads",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/leads.ts",
+        "business_rules": [
+          "Supports filtering leads by status and sorting by creation date descending"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/leads",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/leads.ts",
+        "business_rules": [
+          "Validates body with Zod schema; returns 400 on error"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          201,
+          400
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/leads/:id",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/leads.ts",
+        "business_rules": [
+          "Returns 404 if lead is not found"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/leads/:id",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/leads.ts",
+        "business_rules": [
+          "Returns 404 if lead is not found",
+          "Validates update payload with Zod; returns 400 on error",
+          "Returns 409 if the lead is CONVERTED (locked)"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          400,
+          404,
+          409
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/leads/:id/activities",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/leads.ts",
+        "business_rules": [
+          "Returns 404 if lead does not exist"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/leads/:id/notes",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/leads.ts",
+        "business_rules": [
+          "Returns 404 if lead does not exist",
+          "Validates note body with Zod; returns 400 on error"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          201,
+          400,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/pipeline/summary",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/pipeline.ts",
+        "business_rules": [
+          "Aggregates open pipeline by stage"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/reports/conversion-metrics",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/reports.ts",
+        "business_rules": [
+          "Calculates conversion metrics for executive dashboard"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/tasks",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/tasks.ts",
+        "business_rules": [
+          "Supports filtering tasks by assigneeId and completion status"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/tasks",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/tasks.ts",
+        "business_rules": [
+          "Validates task payload using Zod; returns 400 on error"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          201,
+          400
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/tasks/:id/complete",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/tasks.ts",
+        "business_rules": [
+          "Returns 404 if task is not found"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/users/me",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/users.ts",
+        "business_rules": [
+          "Returns stub session user for UI header"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/webhooks/test",
+        "handler_name": "anonymous",
+        "file_path": "src/routes/webhooks.ts",
+        "business_rules": [
+          "Integration smoke test that logs payload and accepts request"
+        ],
+        "downstream_calls": [],
+        "status_codes": [
+          202
+        ]
+      }
+    ],
+    "referenced_jira_ids": [
+      "CRM-104",
+      "CRM-215",
+      "CRM-409",
+      "CRM-441",
+      "CRM-452",
+      "CRM-501",
+      "CRM-518"
+    ]
+  },
+  {
+    "repo_name": "crm-web-ui",
+    "sub_project": "Web_UI",
+    "summary": "This repository provides the React-based frontend single-page application for the CRM system, offering UI routes and forms for managing leads, deals, accounts, contacts, tasks, and invoices. It communicates with backend services via Vite proxy configuration and client fetch utilities.",
+    "ui_routes": [
+      {
+        "route_path": "/",
+        "component_name": "HomePage",
+        "file_path": "src/pages/HomePage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": []
+      },
+      {
+        "route_path": "/dashboard",
+        "component_name": "DashboardPage",
+        "file_path": "src/pages/DashboardPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/users/me",
+          "GET /api/v2/reports/conversion-metrics",
+          "GET /api/v2/tasks?completed=false",
+          "GET /api/v2/pipeline/summary"
+        ]
+      },
+      {
+        "route_path": "/leads",
+        "component_name": "LeadsListPage",
+        "file_path": "src/pages/LeadsListPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/leads"
+        ]
+      },
+      {
+        "route_path": "/leads/:id",
+        "component_name": "LeadDetailPage",
+        "file_path": "src/pages/LeadDetailPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/leads/{id}",
+          "GET /api/v2/leads/{id}/activities"
+        ]
+      },
+      {
+        "route_path": "/leads/:id/convert",
+        "component_name": "ConvertLeadPage",
+        "file_path": "src/pages/ConvertLeadPage.tsx",
+        "form_fields": [
+          "dealValue",
+          "currency",
+          "accountTier",
+          "autoInvoice",
+          "taxId"
+        ],
+        "client_validations": [
+          "Deal value is required and must be greater than zero",
+          "Currency must be USD, EUR, or GBP",
+          "Enterprise accounts require dealValue >= 10,000 and a taxId"
+        ],
+        "calls_api": [
+          "GET /api/v2/leads/{id}",
+          "POST /api/v2/leads/{id}/convert"
+        ]
+      },
+      {
+        "route_path": "/deals",
+        "component_name": "DealsPipelinePage",
+        "file_path": "src/pages/DealsPipelinePage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/deals"
+        ]
+      },
+      {
+        "route_path": "/deals/:id",
+        "component_name": "DealDetailPage",
+        "file_path": "src/pages/DealDetailPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/deals/{id}",
+          "PATCH /api/v2/deals/{id}/stage"
+        ]
+      },
+      {
+        "route_path": "/accounts",
+        "component_name": "AccountsPage",
+        "file_path": "src/pages/AccountsPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/accounts"
+        ]
+      },
+      {
+        "route_path": "/accounts/:id",
+        "component_name": "AccountDetailPage",
+        "file_path": "src/pages/AccountDetailPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/accounts/{id}"
+        ]
+      },
+      {
+        "route_path": "/contacts",
+        "component_name": "ContactsPage",
+        "file_path": "src/pages/ContactsPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/contacts"
+        ]
+      },
+      {
+        "route_path": "/tasks",
+        "component_name": "TasksPage",
+        "file_path": "src/pages/TasksPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/tasks?completed=false",
+          "PATCH /api/v2/tasks/{id}/complete"
+        ]
+      },
+      {
+        "route_path": "/invoices",
+        "component_name": "InvoicesPage",
+        "file_path": "src/pages/InvoicesPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": [
+          "GET /api/v2/invoices",
+          "POST /api/v2/invoices/{id}/approve"
+        ]
+      },
+      {
+        "route_path": "/settings",
+        "component_name": "SettingsPage",
+        "file_path": "src/pages/SettingsPage.tsx",
+        "form_fields": [],
+        "client_validations": [],
+        "calls_api": []
+      }
+    ],
+    "api_endpoints": [],
+    "referenced_jira_ids": [
+      "CRM-312",
+      "BILL-088",
+      "CRM-518"
+    ]
+  }
+]

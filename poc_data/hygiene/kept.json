@@ -1,0 +1,2581 @@
+[
+  {
+    "artifact_id": "CRM-215",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "leads",
+      "deals",
+      "conversion",
+      "api"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "POST /api/v2/leads/{id}/convert",
+      "POST /internal/v1/invoices/draft",
+      "crm-deals-api#142"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "This story introduces the POST /api/v2/leads/{id}/convert endpoint to transform qualified leads into deals with optional billing integration. It specifies error handling for non-convertible leads and links to the implementing pull request.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-215",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-10-08",
+      "updated_date": "2025-10-22",
+      "linked_pr": "crm-deals-api#142",
+      "summary": "Implement POST /api/v2/leads/{id}/convert",
+      "description": "As a sales ops user I need to convert qualified leads into deals and optionally trigger billing.",
+      "acceptance_criteria": [
+        "Given lead status QUALIFIED, POST /api/v2/leads/{id}/convert returns 201 with deal body",
+        "Given lead CONVERTED or DISQUALIFIED, API returns 409 LEAD_NOT_CONVERTIBLE",
+        "When autoInvoice true, deals-api calls POST /internal/v1/invoices/draft on billing service"
+      ],
+      "comments": [
+        "Merged after CRM-198 conflict checks; see leadConversionController.ts",
+        "QA signed off on lead_7f3a9c fixture"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-312",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "lead_convert_modal",
+      "react_modal",
+      "enterprise_tier"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-web-ui#88",
+      "/api/v2/leads/{id}/convert"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "Implemented a React modal for lead conversion at the /leads/:id/convert route that collects deal value, currency, tier, and auto-invoice toggle. Enterprise tier submissions enforce a minimum deal value of 10000 and require a Tax ID field prior to sending the POST request.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-312",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-01",
+      "updated_date": "2025-11-14",
+      "linked_pr": "crm-web-ui#88",
+      "summary": "Lead convert modal at /leads/:id/convert",
+      "description": "React modal collects deal value, currency, tier, auto-invoice toggle.",
+      "acceptance_criteria": [
+        "Route /leads/:id/convert renders ConvertLeadModal.tsx",
+        "Enterprise tier blocks submit when deal value < 10000",
+        "Enterprise tier requires Tax ID field before POST /api/v2/leads/{id}/convert"
+      ],
+      "comments": [
+        "Design approved in Figma CRM-300",
+        "Added client validation in convertLead.ts mirroring API"
+      ]
+    }
+  },
+  {
+    "artifact_id": "BILL-088",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "finance_approval",
+      "enterprise_tier",
+      "invoice_draft"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "POST /internal/v1/invoices/draft",
+      "crm-billing-service#56"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Enterprise invoice drafts with deal values over 50000 and enterprise tier must route to the finance queue for approval instead of remaining as standard drafts. This rule supersedes the legacy 25000 threshold and is implemented via the billing service endpoint.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-088",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-09-12",
+      "updated_date": "2025-10-01",
+      "linked_pr": "crm-billing-service#56",
+      "summary": "Finance approval gate on enterprise high-value drafts",
+      "description": "Internal invoice draft must route large enterprise deals to finance queue.",
+      "acceptance_criteria": [
+        "POST /internal/v1/invoices/draft sets status PENDING_FINANCE_APPROVAL when accountTier Enterprise and dealValue > 50000",
+        "Otherwise status remains DRAFT",
+        "Rule documented in code comment only until BILL-120 runbook ships"
+      ],
+      "comments": [
+        "Threshold agreed with Finance 2025-09-30 — replaces legacy 25k rule per CRM-601",
+        "Not in 2023 PDF spec intentionally for RAG eval"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-501",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "invoice-bff",
+      "proxy",
+      "finance-ui"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/invoices",
+      "GET /internal/v1/invoices",
+      "POST /api/v2/invoices/{id}/approve",
+      "crm-deals-api#201"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "Exposes billing invoices through the deals API to prevent direct browser calls to the internal billing host. It includes proxy endpoints for listing and approving invoices with standard error handling.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-501",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-02",
+      "updated_date": "2025-12-09",
+      "linked_pr": "crm-deals-api#201",
+      "summary": "Invoice BFF: list and approve for finance UI",
+      "description": "Expose billing invoices through deals-api so browser never hits internal billing host.",
+      "acceptance_criteria": [
+        "GET /api/v2/invoices proxies GET /internal/v1/invoices",
+        "POST /api/v2/invoices/{id}/approve proxies billing approve endpoint",
+        "502 returned when billing service unavailable"
+      ],
+      "comments": [
+        "Pairs with CRM-525 invoices page"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-525",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "Invoices",
+      "Finance",
+      "Approval"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/invoices",
+      "crm-web-ui#104"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "Implemented a finance approval action on the invoices page UI for pending finance invoices. Successfully approving an invoice triggers a list refresh displaying the updated draft status.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-525",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-05",
+      "updated_date": "2025-12-11",
+      "linked_pr": "crm-web-ui#104",
+      "summary": "Invoices page with finance approve action",
+      "description": "Finance users approve PENDING_FINANCE_APPROVAL invoices from UI.",
+      "acceptance_criteria": [
+        "/invoices lists invoiceId, dealId, amount, status from GET /api/v2/invoices",
+        "Approve button visible only when status is PENDING_FINANCE_APPROVAL",
+        "Successful approve refreshes list with status DRAFT"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-420",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "leads",
+      "filtering",
+      "api"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/leads",
+      "crm-deals-api#178"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "The system provides an endpoint to list leads with pagination and total counts. It supports an optional case-insensitive status filter matching the lead status enum.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-420",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-20",
+      "updated_date": "2025-11-25",
+      "linked_pr": "crm-deals-api#178",
+      "summary": "List leads with status filter",
+      "description": "GET /api/v2/leads for lead grid.",
+      "acceptance_criteria": [
+        "GET /api/v2/leads returns items and total",
+        "Optional query status filters case-insensitively to enum"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-421",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "lead-capture",
+      "api",
+      "validation"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "POST /api/v2/leads",
+      "crm-deals-api#179"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces a new lead API endpoint that handles manual lead capture from integrations. It requires email validation and generates a new lead ID upon successful creation.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-421",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-20",
+      "updated_date": "2025-11-26",
+      "linked_pr": "crm-deals-api#179",
+      "summary": "Create lead API",
+      "description": "Manual lead capture from integrations.",
+      "acceptance_criteria": [
+        "POST /api/v2/leads validates email and creates NEW lead with generated id"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-422",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "lead_status",
+      "lead_owner",
+      "disqualify_lead",
+      "qualify_lead"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "PATCH /api/v2/leads/{id}",
+      "crm-deals-api#180"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Allows Account Executives to qualify or disqualify leads via the leads API. The endpoint PATCH /api/v2/leads/{id} correctly rejects edits if the lead is already marked as converted.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-422",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-22",
+      "updated_date": "2025-11-28",
+      "linked_pr": "crm-deals-api#180",
+      "summary": "Patch lead status and owner",
+      "description": "Allow AE to disqualify or qualify leads.",
+      "acceptance_criteria": [
+        "PATCH /api/v2/leads/{id} rejects edits when lead already CONVERTED"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-423",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "activity timeline",
+      "lead detail",
+      "api"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/leads/{id}/activities",
+      "crm-deals-api#181"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "Introduces support for an activity feed on lead detail views. It specifies that the endpoint GET /api/v2/leads/{id}/activities must return items filtered by leadId.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-423",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-23",
+      "updated_date": "2025-11-29",
+      "linked_pr": "crm-deals-api#181",
+      "summary": "Lead activity timeline API",
+      "description": "Support activity feed on lead detail.",
+      "acceptance_criteria": [
+        "GET /api/v2/leads/{id}/activities returns items filtered by leadId"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-424",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "lead_notes",
+      "api_v2"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "POST /api/v2/leads/{id}/notes",
+      "crm-deals-api#182"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This story enables users to capture free-form notes on leads. The implementation requires a POST endpoint returning a 201 status with the note ID and creation timestamp.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-424",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-23",
+      "updated_date": "2025-11-30",
+      "linked_pr": "crm-deals-api#182",
+      "summary": "Post lead notes",
+      "description": "Capture free-form notes on leads.",
+      "acceptance_criteria": [
+        "POST /api/v2/leads/{id}/notes returns 201 with note id and createdAt"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-430",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "deals",
+      "stage_filter",
+      "pipeline"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/deals",
+      "crm-deals-api#190"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Implemented a feature to list deals with an optional stage filter supporting pipeline board data sources. The endpoint GET /api/v2/deals now accepts a query parameter for stage filtering.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-430",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-28",
+      "updated_date": "2025-12-03",
+      "linked_pr": "crm-deals-api#190",
+      "summary": "List deals with optional stage filter",
+      "description": "Pipeline board data source.",
+      "acceptance_criteria": [
+        "GET /api/v2/deals supports ?stage= query"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-431",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "deal_detail",
+      "lead_enrichment",
+      "api_v2"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/deals/{id}",
+      "crm-deals-api#191"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Enriches the single deal view by updating the endpoint to return both deal and associated lead objects. This provides comprehensive related data directly within the GET /api/v2/deals/{id} response.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-431",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-28",
+      "updated_date": "2025-12-04",
+      "linked_pr": "crm-deals-api#191",
+      "summary": "Deal detail with related lead",
+      "description": "Single deal view enrichment.",
+      "acceptance_criteria": [
+        "GET /api/v2/deals/{id} returns deal and lead objects"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-432",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "deal_pipeline",
+      "stage_update"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "PATCH /api/v2/deals/{id}/stage",
+      "crm-deals-api#192"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Updates the deal pipeline stage endpoint to accept and persist a stage enum. This enables moving deals across various stages via PATCH requests.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-432",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-29",
+      "updated_date": "2025-12-05",
+      "linked_pr": "crm-deals-api#192",
+      "summary": "Update deal pipeline stage",
+      "description": "Move deals across stages.",
+      "acceptance_criteria": [
+        "PATCH /api/v2/deals/{id}/stage accepts stage enum and persists"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-440",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "accounts",
+      "conversion_linking"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/accounts",
+      "POST /api/v2/accounts",
+      "crm-deals-api#195"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "The system implements GET and POST endpoints for managing accounts with an in-memory store. These endpoints support account master capabilities for conversion linking.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-440",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-01",
+      "updated_date": "2025-12-06",
+      "linked_pr": "crm-deals-api#195",
+      "summary": "List and create accounts",
+      "description": "Account master for conversion linking.",
+      "acceptance_criteria": [
+        "GET /api/v2/accounts and POST /api/v2/accounts implemented with in-memory store"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-442",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "Account 360",
+      "Contacts API"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/accounts/{id}",
+      "crm-deals-api#196"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The Account 360 view has been updated to include associated contacts. The endpoint GET /api/v2/accounts/{id} now successfully returns the account details along with a contacts array.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-442",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-01",
+      "updated_date": "2025-12-06",
+      "linked_pr": "crm-deals-api#196",
+      "summary": "Account detail includes contacts",
+      "description": "Account 360 view.",
+      "acceptance_criteria": [
+        "GET /api/v2/accounts/{id} returns account and contacts array"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-450",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "contacts",
+      "picker",
+      "account_filter"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/contacts",
+      "crm-deals-api#198"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Added contact picker support to the contacts list API. The GET /api/v2/contacts endpoint now supports filtering by accountId.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-450",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-02",
+      "updated_date": "2025-12-07",
+      "linked_pr": "crm-deals-api#198",
+      "summary": "Contacts list API",
+      "description": "Contact picker support.",
+      "acceptance_criteria": [
+        "GET /api/v2/contacts supports accountId filter"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-460",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "tasks",
+      "lead-management",
+      "deal-management",
+      "account-management"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/tasks",
+      "POST /api/v2/tasks",
+      "crm-deals-api#200"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces task listing and creation capabilities for Account Executives. Endpoints support relating tasks to leads, deals, or accounts.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-460",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-03",
+      "updated_date": "2025-12-08",
+      "linked_pr": "crm-deals-api#200",
+      "summary": "Tasks list and create",
+      "description": "Task management for AEs.",
+      "acceptance_criteria": [
+        "GET /api/v2/tasks and POST /api/v2/tasks with relatedType lead|deal|account"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-462",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "tasks",
+      "ui",
+      "completion"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "PATCH /api/v2/tasks/{id}/complete",
+      "crm-deals-api#202"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Implemented a task completion endpoint to allow marking tasks as done directly from the user interface. This feature is tied to the v2 API and verified with a corresponding pull request.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-462",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-04",
+      "updated_date": "2025-12-08",
+      "linked_pr": "crm-deals-api#202",
+      "summary": "Complete task endpoint",
+      "description": "Mark tasks done from UI.",
+      "acceptance_criteria": [
+        "PATCH /api/v2/tasks/{id}/complete sets completed true"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-441",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "dashboard",
+      "pipeline",
+      "kpi"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/pipeline/summary",
+      "crm-deals-api#203"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "Introduces a dashboard KPI for pipeline value. The summary endpoint calculates counts and total values grouped by stage.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-441",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-04",
+      "updated_date": "2025-12-09",
+      "linked_pr": "crm-deals-api#203",
+      "summary": "Pipeline summary aggregates",
+      "description": "Dashboard KPI for pipeline value.",
+      "acceptance_criteria": [
+        "GET /api/v2/pipeline/summary returns byStage count and totalValue"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-452",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "conversion_metrics",
+      "exec_reporting",
+      "api_v2"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/reports/conversion-metrics",
+      "crm-deals-api#204"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces an executive reporting endpoint at GET /api/v2/reports/conversion-metrics. This endpoint provides leadCount and conversionRate data for conversion metrics analysis.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-452",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-05",
+      "updated_date": "2025-12-10",
+      "linked_pr": "crm-deals-api#204",
+      "summary": "Conversion metrics report",
+      "description": "Exec reporting endpoint.",
+      "acceptance_criteria": [
+        "GET /api/v2/reports/conversion-metrics returns leadCount and conversionRate"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-409",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "session",
+      "user",
+      "api",
+      "dashboard"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/users/me",
+      "crm-deals-api#170"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces a session user endpoint at GET /api/v2/users/me to supply header identity details like displayName, role, and team for the dashboard. This supports proof-of-concept requirements for user context management.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-409",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-10-15",
+      "updated_date": "2025-10-18",
+      "linked_pr": "crm-deals-api#170",
+      "summary": "Session user stub GET /api/v2/users/me",
+      "description": "Header identity for POC.",
+      "acceptance_criteria": [
+        "Returns displayName, role, team for dashboard"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-518",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "webhook",
+      "integration",
+      "smoke_test"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "POST /api/v2/webhooks/test",
+      "crm-deals-api#210"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Added a webhook integration smoke test endpoint at POST /api/v2/webhooks/test to log payloads. The endpoint successfully returns a 202 accepted status along with the event name echo.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-518",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Task",
+      "status": "Done",
+      "created_date": "2025-12-06",
+      "updated_date": "2025-12-07",
+      "linked_pr": "crm-deals-api#210",
+      "summary": "Webhook integration smoke test endpoint",
+      "description": "POST /api/v2/webhooks/test logs payload.",
+      "acceptance_criteria": [
+        "Returns 202 accepted with event name echo"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-530",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "App_Shell",
+      "Entity_Pages",
+      "Navigation",
+      "Dashboard"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 5,
+    "clean_summary": "The CRM application shell and entity pages provide navigation across leads, deals, accounts, tasks, and invoices. The dashboard includes key performance indicators for the sales pipeline and conversion rates.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-530",
+      "sub_project": "Web_UI",
+      "issue_type": "Epic",
+      "status": "Done",
+      "created_date": "2025-12-01",
+      "updated_date": "2025-12-12",
+      "linked_pr": null,
+      "summary": "CRM app shell and entity pages",
+      "description": "Navigation across leads, deals, accounts, tasks, invoices.",
+      "acceptance_criteria": [
+        "AppLayout provides top nav to all major routes",
+        "Dashboard shows pipeline and conversion KPIs"
+      ],
+      "comments": [
+        "Child stories CRM-531..CRM-538"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-531",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "dashboard",
+      "pipeline",
+      "metrics"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/users/me",
+      "pipeline/summary",
+      "reports/conversion-metrics",
+      "crm-web-ui#110"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The home dashboard page for the CRM Suite has been wired to pipeline and metrics APIs. It executes calls to user profile, pipeline summary, and conversion metrics endpoints.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-531",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-07",
+      "updated_date": "2025-12-10",
+      "linked_pr": "crm-web-ui#110",
+      "summary": "Dashboard page wired to pipeline and metrics APIs",
+      "description": "Home dashboard for CRM Suite.",
+      "acceptance_criteria": [
+        "/dashboard calls GET /api/v2/users/me, pipeline/summary, reports/conversion-metrics"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-532",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "leads",
+      "lead grid",
+      "timeline"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/leads",
+      "crm-web-ui#111"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This ticket specifies requirements for the leads list grid and detail page timeline. It integrates with the GET /api/v2/leads endpoint.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-532",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-07",
+      "updated_date": "2025-12-10",
+      "linked_pr": "crm-web-ui#111",
+      "summary": "Leads list and detail pages",
+      "description": "Lead grid and timeline.",
+      "acceptance_criteria": [
+        "/leads lists via GET /api/v2/leads",
+        "/leads/:id shows activities"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-533",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "deals_pipeline",
+      "deal_board",
+      "stage_filtering"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "/deals",
+      "/deals/:id",
+      "crm-web-ui#112"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The deal board UI enables users to filter deals by stage via the /deals endpoint. Additionally, individual deals can advance stages using a PATCH request to /deals/:id.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-533",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-08",
+      "updated_date": "2025-12-11",
+      "linked_pr": "crm-web-ui#112",
+      "summary": "Deals pipeline and detail",
+      "description": "Deal board UI.",
+      "acceptance_criteria": [
+        "/deals filters by stage",
+        "/deals/:id can advance stage via PATCH"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-534",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "accounts",
+      "contacts",
+      "account_360_lite"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "/accounts",
+      "/accounts/:id",
+      "/contacts",
+      "crm-web-ui#113"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces the Account 360 lite view with dedicated pages for accounts and contacts. The feature exposes specific routes for listing and viewing detailed entity records.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-534",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-08",
+      "updated_date": "2025-12-11",
+      "linked_pr": "crm-web-ui#113",
+      "summary": "Accounts and contacts pages",
+      "description": "Account 360 lite.",
+      "acceptance_criteria": [
+        "/accounts and /accounts/:id",
+        "/contacts lists all contacts"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-535",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "tasks",
+      "grid",
+      "patch"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "/tasks",
+      "crm-web-ui#114"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The tasks page lists all open tasks for representatives. Using the PATCH complete endpoint will successfully refresh the task grid.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-535",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-09",
+      "updated_date": "2025-12-11",
+      "linked_pr": "crm-web-ui#114",
+      "summary": "Tasks page with complete action",
+      "description": "Open tasks for reps.",
+      "acceptance_criteria": [
+        "/tasks lists tasks and PATCH complete refreshes grid"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-287",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "vite",
+      "dev_proxy",
+      "routing"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-web-ui#72",
+      "/api"
+    ],
+    "relevance_score": 3,
+    "clean_summary": "Configured the Vite development proxy to route local API requests to the deals service. This ensures seamless local development environment routing.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-287",
+      "sub_project": "Web_UI",
+      "issue_type": "Task",
+      "status": "Done",
+      "created_date": "2025-10-20",
+      "updated_date": "2025-10-21",
+      "linked_pr": "crm-web-ui#72",
+      "summary": "Vite dev proxy for /api to deals-api",
+      "description": "Local dev routing.",
+      "acceptance_criteria": [
+        "vite.config.ts proxies /api to localhost:8081"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-071",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "Pydantic",
+      "camelCase",
+      "invoices",
+      "interop"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "GET /internal/v1/invoices/{invoice_id}",
+      "crm-billing-service#40"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Implementation of Pydantic models with camelCase aliases to interop with the Node deals-api JSON. Ensures that GET /internal/v1/invoices/{invoice_id} correctly returns invoiceId alias fields.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-071",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-08-20",
+      "updated_date": "2025-09-01",
+      "linked_pr": "crm-billing-service#40",
+      "summary": "Pydantic models with camelCase aliases",
+      "description": "Interop with Node deals-api JSON.",
+      "acceptance_criteria": [
+        "GET /internal/v1/invoices/{invoice_id} returns invoiceId alias fields"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-090",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoices",
+      "pagination",
+      "bff"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "GET /internal/v1/invoices",
+      "crm-billing-service#58"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The system adds an internal endpoint to list invoices returning draft records. Backend-for-frontend pagination support is planned for later.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-090",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-10-05",
+      "updated_date": "2025-10-12",
+      "linked_pr": "crm-billing-service#58",
+      "summary": "List invoices internal endpoint",
+      "description": "Support BFF pagination later.",
+      "acceptance_criteria": [
+        "GET /internal/v1/invoices returns array of draft records"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-091",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoices",
+      "finance_approval"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "POST /internal/v1/invoices/{id}/finalize",
+      "crm-billing-service#59"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The system must block invoice finalization when pending finance approval. It will return a 409 conflict status code if the invoice is in PENDING_FINANCE_APPROVAL state.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-091",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-10-06",
+      "updated_date": "2025-10-14",
+      "linked_pr": "crm-billing-service#59",
+      "summary": "Finalize invoice after draft",
+      "description": "Block finalize when pending finance approval.",
+      "acceptance_criteria": [
+        "POST /internal/v1/invoices/{id}/finalize returns 409 if PENDING_FINANCE_APPROVAL"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-102",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoices",
+      "finance-approval"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "crm-billing-service#61",
+      "/internal/v1/invoices/{id}/approve"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Finance approval allows invoices to transition to DRAFT state via the internal API endpoint. This feature integrates with the CRM-503 backend-for-frontend service.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-102",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-10-10",
+      "updated_date": "2025-10-18",
+      "linked_pr": "crm-billing-service#61",
+      "summary": "Finance approve releases invoice to DRAFT",
+      "description": "Pairs with CRM-503 BFF.",
+      "acceptance_criteria": [
+        "POST /internal/v1/invoices/{id}/approve only when status PENDING_FINANCE_APPROVAL"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-103",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "payment_intent",
+      "invoice",
+      "payment_collection"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "POST /internal/v1/payments/intent",
+      "crm-billing-service#62"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces a payment collection stub requiring a finalized invoice for payment intents. It utilizes the endpoint POST /internal/v1/payments/intent and references PR crm-billing-service#62.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-103",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-10-15",
+      "updated_date": "2025-10-22",
+      "linked_pr": "crm-billing-service#62",
+      "summary": "Payment intent after finalized invoice",
+      "description": "Payment collection stub.",
+      "acceptance_criteria": [
+        "POST /internal/v1/payments/intent requires invoice FINALIZED"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-110",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "subscription",
+      "crud",
+      "expansion_revenue"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/internal/v1/subscriptions",
+      "crm-billing-service#70"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This story implements subscription CRUD stubs to support an expansion revenue proof of concept. It defines acceptance criteria for GET and POST endpoints on the subscription service.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-110",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-01",
+      "updated_date": "2025-11-08",
+      "linked_pr": "crm-billing-service#70",
+      "summary": "Subscription CRUD stub",
+      "description": "Expansion revenue POC.",
+      "acceptance_criteria": [
+        "GET and POST /internal/v1/subscriptions"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-113",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "tax-rates",
+      "quoting",
+      "internal-api"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "GET /internal/v1/tax-rates",
+      "crm-billing-service#75"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Exposes a static tax rate table via an internal API endpoint for quoting purposes. The implementation returns tax rates for US-CA, US-NY, and EU-DE.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-113",
+      "sub_project": "Billing",
+      "issue_type": "Task",
+      "status": "Done",
+      "created_date": "2025-11-10",
+      "updated_date": "2025-11-12",
+      "linked_pr": "crm-billing-service#75",
+      "summary": "Expose static tax rate table",
+      "description": "GET /internal/v1/tax-rates for quoting.",
+      "acceptance_criteria": [
+        "Returns US-CA, US-NY, EU-DE rates"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-187",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "billingClient",
+      "draftInvoice",
+      "HTTP client"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#150"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Extracted the internal billingClient service to handle HTTP requests for billing. The requestDraftInvoice method posts a camelCase body to the billing draft endpoint.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-187",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Task",
+      "status": "Done",
+      "created_date": "2025-10-02",
+      "updated_date": "2025-10-05",
+      "linked_pr": "crm-deals-api#150",
+      "summary": "Extract billingClient service",
+      "description": "HTTP client for internal billing.",
+      "acceptance_criteria": [
+        "requestDraftInvoice posts camelCase body to billing draft endpoint"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-104",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "fixtures",
+      "integration-tests",
+      "leads"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/leads/lead_7f3a9c",
+      "crm-deals-api#120"
+    ],
+    "relevance_score": 3,
+    "clean_summary": "This task seeds a qualified lead fixture for integration testing. It ensures that requests to the v2 leads endpoint return the expected lead data.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-104",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Task",
+      "status": "Done",
+      "created_date": "2025-09-01",
+      "updated_date": "2025-09-05",
+      "linked_pr": "crm-deals-api#120",
+      "summary": "Seed QUALIFIED lead fixture lead_7f3a9c",
+      "description": "Integration test data.",
+      "acceptance_criteria": [
+        "GET /api/v2/leads/lead_7f3a9c returns QUALIFIED Northwind lead"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-198",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "lead-conversion",
+      "conflict-handling",
+      "error-status"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#145",
+      "CRM-319"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Attempting to convert a lead that is already converted or disqualified results in a 409 conflict error instead of a 500 server error. This fix addresses race conditions caused by double-clicking the convert action in the UI.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-198",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-10-10",
+      "updated_date": "2025-10-15",
+      "linked_pr": "crm-deals-api#145",
+      "summary": "409 when converting already CONVERTED or DISQUALIFIED lead",
+      "description": "Users double-clicking convert saw 500 instead of clear conflict.",
+      "acceptance_criteria": [
+        "POST convert on lead_b2e881 returns 409 with currentStatus CONVERTED",
+        "POST convert on lead_91dd04 returns 409 DISQUALIFIED"
+      ],
+      "comments": [
+        "Reproduced with parallel fetch from UI before debounce added in CRM-319"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-317",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "convert_modal",
+      "duplicate_submission",
+      "ui_buttons"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-web-ui#95"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The Convert modal in the Web UI allowed multiple rapid clicks, resulting in duplicate POST requests. The fix ensures the submit button is disabled during in-flight requests to prevent multiple conversions.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-317",
+      "sub_project": "Web_UI",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-11-05",
+      "updated_date": "2025-11-08",
+      "linked_pr": "crm-web-ui#95",
+      "summary": "Double-submit on Convert button creates duplicate POSTs",
+      "description": "Convert modal did not disable button during in-flight request.",
+      "acceptance_criteria": [
+        "Submit disables primary button until response",
+        "Only one successful conversion per session"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-318",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "tax-id",
+      "error-handling",
+      "enterprise-conversion"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#148"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Enterprise account conversions attempted without a Tax ID now properly return a 422 HTTP status code. The response body explicitly includes the error code ENTERPRISE_TAX_ID_REQUIRED to clarify failures for Account Executives.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-318",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-10-18",
+      "updated_date": "2025-10-21",
+      "linked_pr": "crm-deals-api#148",
+      "summary": "Enterprise conversion without Tax ID returns 422",
+      "description": "Missing ENTERPRISE_TAX_ID_REQUIRED error confused AEs.",
+      "acceptance_criteria": [
+        "422 body includes error ENTERPRISE_TAX_ID_REQUIRED when tier Enterprise and taxId blank"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-319",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "Enterprise Deals",
+      "Validation",
+      "Invoices"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#149"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Enterprise deals submitted with a value below 10000 are rejected to prevent bad invoices. The system returns a 422 ENTERPRISE_MIN_DEAL_VALUE error in these cases.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-319",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-10-18",
+      "updated_date": "2025-10-20",
+      "linked_pr": "crm-deals-api#149",
+      "summary": "Enterprise deal value below 10000 rejected",
+      "description": "SMB amount submitted with Enterprise tier caused bad invoices.",
+      "acceptance_criteria": [
+        "422 ENTERPRISE_MIN_DEAL_VALUE when dealValue < 10000"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-320",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "billing_timeout",
+      "error_handling",
+      "deal_creation"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#155"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "When the billing service times out during lead conversion, the system now properly returns a 502 downstream failure error message instead of an opaque 500. Additionally, the core deal is still successfully created even if the billing integration fails.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-320",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-10-25",
+      "updated_date": "2025-11-02",
+      "linked_pr": "crm-deals-api#155",
+      "summary": "Billing service timeout surfaces 502 DOWNSTREAM_FAILURE",
+      "description": "When billing down, convert with autoInvoice failed opaque 500.",
+      "acceptance_criteria": [
+        "Global error handler returns 502 with billing error message",
+        "Deal still created when billing fails — tracked CRM-321 follow-up"
+      ],
+      "comments": [
+        "Product decision: partial success documented in CRM-322"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-321",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "deals",
+      "invoices",
+      "error_handling"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 3,
+    "clean_summary": "Identifies an edge case where a deal is persisted without a corresponding invoice when an invoice draft fails. The team decided not to implement an automated retry in the POC, choosing instead to handle it via manual finance processes and runbook documentation.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-321",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-11-03",
+      "updated_date": "2025-11-10",
+      "linked_pr": null,
+      "summary": "Orphan deal when invoice draft fails",
+      "description": "Deal persisted but no invoice; finance manual process.",
+      "acceptance_criteria": [
+        "Future: compensating transaction or retry queue"
+      ],
+      "comments": [
+        "Won't implement retry in POC; documented in runbook"
+      ]
+    }
+  },
+  {
+    "artifact_id": "BILL-054",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "currency",
+      "validation",
+      "draft"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-billing-service#42"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Attempting to create a draft with an unsupported currency like JPY caused a silent 500 error. The system now returns a 422 status code when the currency is not USD, EUR, or GBP.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-054",
+      "sub_project": "Billing",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-08-25",
+      "updated_date": "2025-08-28",
+      "linked_pr": "crm-billing-service#42",
+      "summary": "Unsupported currency rejected on draft",
+      "description": "JPY attempts caused silent 500.",
+      "acceptance_criteria": [
+        "422 when currency not in USD EUR GBP"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-323",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "ui_error_handling",
+      "conversion_failure"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-web-ui#98"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The user interface previously displayed a generic conversion failure message instead of surfacing the specific API error. The fix ensures that the error banner correctly shows the deals-api message field when present.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-323",
+      "sub_project": "Web_UI",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-11-12",
+      "updated_date": "2025-11-14",
+      "linked_pr": "crm-web-ui#98",
+      "summary": "UI did not surface API error message on convert failure",
+      "description": "Generic 'Conversion failed' only.",
+      "acceptance_criteria": [
+        "Banner shows deals-api message field when present"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-324",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "guard",
+      "lead_status",
+      "422_error"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#188"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Resolved an issue where the qualified-only guard incorrectly returned a 422 error for contacted leads. The error response now includes the current lead status.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-324",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-11-15",
+      "updated_date": "2025-11-18",
+      "linked_pr": "crm-deals-api#188",
+      "summary": "QUALIFIED-only guard returned 422 for CONTACTED leads",
+      "description": "Expected behavior clarified in docs.",
+      "acceptance_criteria": [
+        "422 LEAD_NOT_QUALIFIED includes currentStatus"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-105",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "payment_intent",
+      "draft_invoice",
+      "error_handling"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-billing-service#64"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Attempting to create a payment intent on a draft invoice currently returns a 422 error. The system must return a clear error stating that the invoice must be finalized before payment.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-105",
+      "sub_project": "Billing",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-10-20",
+      "updated_date": "2025-10-24",
+      "linked_pr": "crm-billing-service#64",
+      "summary": "Payment intent on draft invoice returns 422",
+      "description": "Finance tried pay before finalize.",
+      "acceptance_criteria": [
+        "Clear error: Invoice must be finalized before payment"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-325",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "invoices",
+      "empty_state",
+      "error_handling"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-web-ui#102"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The invoices page displays an empty state and an actionable error banner when the billing service is unreachable. The error message explicitly prompts the user to start the billing service on port 8082.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-325",
+      "sub_project": "Web_UI",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-12-01",
+      "updated_date": "2025-12-03",
+      "linked_pr": "crm-web-ui#102",
+      "summary": "Invoices page empty state when billing unreachable",
+      "description": "Show actionable error if billing not started.",
+      "acceptance_criteria": [
+        "Error banner mentions starting crm-billing-service on 8082"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-326",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "lead-conversion",
+      "deals-pipeline",
+      "dealsDb"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#205",
+      "GET /api/v2/deals"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Resolved an issue where converted leads failed to appear in the pipeline because the conversion process did not write to the deals database. The fix ensures the convertLead controller correctly calls dealsDb.set and that newly converted deals are retrievable via the API.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-326",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-12-04",
+      "updated_date": "2025-12-06",
+      "linked_pr": "crm-deals-api#205",
+      "summary": "Deal not appearing in pipeline after convert",
+      "description": "Conversion did not write to dealsDb.",
+      "acceptance_criteria": [
+        "convertLead controller calls dealsDb.set after creation",
+        "GET /api/v2/deals includes newly converted deals"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-327",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoice",
+      "approval",
+      "error_handling"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-billing-service#66"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Attempting to approve a non-pending invoice now returns a 409 conflict error to prevent inconsistent system states. This update ensures the approve endpoint validates that invoices are in the PENDING_FINANCE_APPROVAL state before proceeding.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-327",
+      "sub_project": "Billing",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-12-05",
+      "updated_date": "2025-12-08",
+      "linked_pr": "crm-billing-service#66",
+      "summary": "Approve on non-pending invoice returns 409",
+      "description": "Double approve caused inconsistent state.",
+      "acceptance_criteria": [
+        "POST approve returns 409 if not PENDING_FINANCE_APPROVAL"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-328",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "tax_id",
+      "account_tier",
+      "validation_error"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-web-ui#100"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "An enterprise tax ID field incorrectly retained validation errors when accounts switched tiers from Enterprise to SMB. The fix ensures these stale validation errors are cleared properly during tier transitions.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-328",
+      "sub_project": "Web_UI",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-11-20",
+      "updated_date": "2025-11-22",
+      "linked_pr": "crm-web-ui#100",
+      "summary": "Enterprise Tax ID field hidden when switching tier from Enterprise to SMB",
+      "description": "Stale validation errors remained.",
+      "acceptance_criteria": [
+        "Clear taxId errors when accountTier is SMB"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-329",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "leads",
+      "express-5",
+      "build-failure",
+      "typing"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-deals-api#143"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Resolved a build failure caused by lead identifier parameter typing in the Express 5 convert controller. Ensured that String(req.params.id) is explicitly used to handle array edge cases.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-329",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-10-12",
+      "updated_date": "2025-10-14",
+      "linked_pr": "crm-deals-api#143",
+      "summary": "Lead id param array edge case in Express 5",
+      "description": "req.params.id typing caused build failure.",
+      "acceptance_criteria": [
+        "String(req.params.id) used in convert controller"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-106",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "case_sensitivity",
+      "account_tier",
+      "invoice_status"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-billing-service#48"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Fixed a bug where lowercase account tier strings bypassed enterprise billing gates. The resolution normalizes the account tier to uppercase prior to comparison.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-106",
+      "sub_project": "Billing",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-09-05",
+      "updated_date": "2025-09-08",
+      "linked_pr": "crm-billing-service#48",
+      "summary": "Case sensitivity on Enterprise tier normalized",
+      "description": "accountTier 'enterprise' lowercase skipped gate — fixed via upper()",
+      "acceptance_criteria": [
+        "resolve_invoice_status uppercases tier before compare"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-404",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoices",
+      "security",
+      "api"
+    ],
+    "artifact_type": "Deprecated",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "/api/v1/invoices/create"
+    ],
+    "relevance_score": 3,
+    "clean_summary": "The public billing endpoint at /api/v1/invoices/create failed security review and was restricted to internal routes. The feature was updated during the 2025 hardening epic.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-404",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2024-07-20",
+      "updated_date": "2024-08-05",
+      "linked_pr": null,
+      "summary": "[v1] POST /api/v1/invoices/create public endpoint",
+      "description": "Exposed billing publicly; security review failed.",
+      "acceptance_criteria": [
+        "Move to /internal/v1/* only"
+      ],
+      "comments": [
+        "Done in 2025 hardening epic"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-601",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "finance_approval",
+      "threshold",
+      "enterprise"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-billing-service#80",
+      "BILL-088",
+      "BILL-040",
+      "CRM-Finance-2026"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "Raises the enterprise finance approval threshold for deals to 50000. This formally supersedes previous documentation referencing the 25000 threshold.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-601",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2026-01-05",
+      "updated_date": "2026-01-12",
+      "linked_pr": "crm-billing-service#80",
+      "summary": "Raise enterprise finance approval threshold to 50000",
+      "description": "Formalizes BILL-088 change; invalidates BILL-040 $25k documentation.",
+      "acceptance_criteria": [
+        "Production policy: Enterprise and dealValue > 50000 → PENDING_FINANCE_APPROVAL",
+        "Confluence page CRM-Finance-2026 updated"
+      ],
+      "comments": [
+        "Legal signed 2026-01-10",
+        "Deprecates all references to 25000 threshold"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-801",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "batch_send",
+      "marketing_leads",
+      "email_campaigns"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "POST /api/v1/campaigns/{id}/send",
+      "crm-email-api#12"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This story introduces functionality to batch send marketing emails to lead segments using the marketing_leads table. It explicitly operates independently of the deal conversion workflow via the /api/v1/campaigns/{id}/send endpoint.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-801",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-10-01",
+      "updated_date": "2025-10-20",
+      "linked_pr": "crm-email-api#12",
+      "summary": "Batch send marketing emails to lead segments",
+      "description": "Unrelated to lead convert; uses marketing_leads table.",
+      "acceptance_criteria": [
+        "POST /api/v1/campaigns/{id}/send batches to segment",
+        "Does not call deals convert"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-802",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "Unsubscribe",
+      "CAN-SPAM",
+      "Winter_Template"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-email-api#15"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "The unsubscribe link on the winter email template resulted in a 404 error, violating CAN-SPAM compliance. The issue was resolved to ensure the unsubscribe action returns a 200 status code and correctly records user preferences.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-802",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-10-22",
+      "updated_date": "2025-10-25",
+      "linked_pr": "crm-email-api#15",
+      "summary": "Unsubscribe link 404 on winter template",
+      "description": "CAN-SPAM compliance issue.",
+      "acceptance_criteria": [
+        "Unsubscribe returns 200 and records preference"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-803",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "AB_testing",
+      "subject_lines",
+      "nurture_drip",
+      "marketing"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [],
+    "relevance_score": 4,
+    "clean_summary": "This epic introduces A/B testing for email subject lines within nurture drip campaigns. The system must store variant assignments directly on the contact record.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-803",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Epic",
+      "status": "In Progress",
+      "created_date": "2025-11-01",
+      "updated_date": "2025-12-10",
+      "linked_pr": null,
+      "summary": "AB test subject lines for nurture drip",
+      "description": "Marketing experimentation.",
+      "acceptance_criteria": [
+        "Variant assignment stored on contact"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-804",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "email_tracking",
+      "analytics",
+      "open_pixels"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /track/open/{token}",
+      "crm-email-api#8"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This story introduces analytics tracking for email campaigns through open pixels. It specifies that a request to the tracking endpoint will successfully record the email open event.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-804",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-09-05",
+      "updated_date": "2025-09-18",
+      "linked_pr": "crm-email-api#8",
+      "summary": "Track email open pixels",
+      "description": "Analytics for campaigns.",
+      "acceptance_criteria": [
+        "GET /track/open/{token} records open event"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-807",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "campaign-calendar",
+      "marketing-ops",
+      "ui"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "/campaigns/calendar",
+      "crm-email-ui#4"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces a campaign calendar UI for marketing operations scheduling. It requires a month view accessible via the campaigns calendar endpoint.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-807",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-01",
+      "updated_date": "2025-12-08",
+      "linked_pr": "crm-email-ui#4",
+      "summary": "Campaign calendar UI",
+      "description": "Marketing ops scheduling.",
+      "acceptance_criteria": [
+        "/campaigns/calendar month view"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-809",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "import",
+      "mailchimp",
+      "migration",
+      "csv"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-email-api#2"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces a one-time migration tool to import Mailchimp lists via CSV. The import process correctly creates marketing contacts instead of sales leads.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-809",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-05-01",
+      "updated_date": "2025-05-15",
+      "linked_pr": "crm-email-api#2",
+      "summary": "Import Mailchimp lists",
+      "description": "One-time migration tool.",
+      "acceptance_criteria": [
+        "CSV import creates marketing contacts not sales leads"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-810",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Email_Campaigns",
+    "feature_tags": [
+      "timezone",
+      "scheduler",
+      "scheduled_sends"
+    ],
+    "artifact_type": "Bug_Edge_Case",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "crm-email-api#20"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "A daylight saving time bug caused a timezone off-by-one error during scheduled email sends. The issue was resolved to ensure scheduled emails correctly utilize the account timezone.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-810",
+      "sub_project": "Email_Campaigns",
+      "issue_type": "Bug",
+      "status": "Done",
+      "created_date": "2025-11-20",
+      "updated_date": "2025-11-28",
+      "linked_pr": "crm-email-api#20",
+      "summary": "Timezone off-by-one on scheduled sends",
+      "description": "DST bug in scheduler.",
+      "acceptance_criteria": [
+        "Scheduled sends use account timezone"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-502",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "invoices",
+      "drawer",
+      "finance"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/invoices/{id}",
+      "GET /internal/v1/invoices/{id}"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This ticket outlines the implementation of the invoice detail drawer on the finance page. It specifies the backend-for-frontend endpoint and internal proxy requirements.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-502",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "In Progress",
+      "created_date": "2025-12-10",
+      "updated_date": "2025-12-16",
+      "linked_pr": null,
+      "summary": "GET /api/v2/invoices/{id} BFF detail for invoice drill-down",
+      "description": "Wire invoice detail drawer on finance page.",
+      "acceptance_criteria": [
+        "Proxies GET /internal/v1/invoices/{id}",
+        "404 when missing"
+      ],
+      "comments": [
+        "Blocked on design review"
+      ]
+    }
+  },
+  {
+    "artifact_id": "CRM-536",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Web_UI",
+    "feature_tags": [
+      "Lead create form",
+      "UI integration"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "/api/v2/leads",
+      "/leads/new"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This ticket specifies the user interface requirements for the lead creation form located at /leads/new. It details the integration with the POST /api/v2/leads endpoint to submit name, company, email, and source fields.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-536",
+      "sub_project": "Web_UI",
+      "issue_type": "Story",
+      "status": "In Progress",
+      "created_date": "2025-12-12",
+      "updated_date": "2025-12-16",
+      "linked_pr": null,
+      "summary": "Lead create form on /leads/new",
+      "description": "Surface POST /api/v2/leads in UI.",
+      "acceptance_criteria": [
+        "Form posts name, company, email, source"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-112",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "credit-notes",
+      "invoices"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "POST /internal/v1/credit-notes",
+      "crm-billing-service#72"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This story details the implementation of credit notes against invoices via a specific internal endpoint. It outlines error handling for unknown invoice IDs and specifies the expected return of a creditNoteId.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-112",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-15",
+      "updated_date": "2025-11-20",
+      "linked_pr": "crm-billing-service#72",
+      "summary": "Credit notes against invoices",
+      "description": "POST /internal/v1/credit-notes.",
+      "acceptance_criteria": [
+        "404 if invoice id unknown",
+        "Returns creditNoteId"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "BILL-115",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "metering",
+      "usage",
+      "internal-api"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": true,
+    "referenced_endpoints_or_prs": [
+      "GET /internal/v1/usage/{account_id}",
+      "crm-billing-service#74"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Implemented an account usage metering stub via the internal API endpoint to retrieve API calls, storage, and overage metrics for a given period. It supports tracking and reporting usage statistics per account ID.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "BILL-115",
+      "sub_project": "Billing",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-11-18",
+      "updated_date": "2025-11-22",
+      "linked_pr": "crm-billing-service#74",
+      "summary": "Account usage metering stub",
+      "description": "GET /internal/v1/usage/{account_id}.",
+      "acceptance_criteria": [
+        "Returns apiCalls storageGb overageUsd for period"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-451",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "contacts",
+      "api",
+      "fetch"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "GET /api/v2/contacts/{id}",
+      "crm-deals-api#199"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "This ticket details the implementation for fetching a single contact via the GET /api/v2/contacts/{id} endpoint. It specifies returning a 404 CONTACT_NOT_FOUND error when the contact is missing.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-451",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-03",
+      "updated_date": "2025-12-07",
+      "linked_pr": "crm-deals-api#199",
+      "summary": "GET /api/v2/contacts/{id}",
+      "description": "Single contact fetch.",
+      "acceptance_criteria": [
+        "404 CONTACT_NOT_FOUND when missing"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "CRM-503",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Billing",
+    "feature_tags": [
+      "invoice",
+      "approval",
+      "bff"
+    ],
+    "artifact_type": "Feature_Spec",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "POST /api/v2/invoices/{id}/approve",
+      "crm-deals-api#206"
+    ],
+    "relevance_score": 4,
+    "clean_summary": "Introduces a new BFF POST endpoint at /api/v2/invoices/{id}/approve for handling invoice approvals. It returns the updated invoice JSON from the billing service.",
+    "source_type": "jira",
+    "source_path": "poc_data/jira_tickets.json",
+    "raw": {
+      "ticket_id": "CRM-503",
+      "sub_project": "Leads_Deals",
+      "issue_type": "Story",
+      "status": "Done",
+      "created_date": "2025-12-06",
+      "updated_date": "2025-12-09",
+      "linked_pr": "crm-deals-api#206",
+      "summary": "BFF approve invoice endpoint",
+      "description": "POST /api/v2/invoices/{id}/approve.",
+      "acceptance_criteria": [
+        "Returns updated invoice json from billing"
+      ],
+      "comments": []
+    }
+  },
+  {
+    "artifact_id": "Confluence_Lead_Conversion_Architecture",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Leads_Deals",
+    "feature_tags": [
+      "lead-conversion",
+      "invoice-generation",
+      "bff",
+      "architecture",
+      "enterprise-validation"
+    ],
+    "artifact_type": "Architecture",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "POST /api/v2/leads/{id}/convert",
+      "GET /api/v2/invoices",
+      "POST /api/v2/invoices/{id}/approve",
+      "POST /internal/v1/invoices/draft",
+      "POST /api/v1/leads/convert"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "This document outlines the production architecture for converting qualified sales leads into deals and triggering automated invoices via internal microservices. It details active v2 APIs, component interactions, error handling, and business logic such as the enterprise finance approval threshold.",
+    "source_type": "doc",
+    "source_path": "poc_data/docs/Confluence_Lead_Conversion_Architecture.md",
+    "raw": {
+      "artifact_id": "Confluence_Lead_Conversion_Architecture",
+      "source_path": "poc_data/docs/Confluence_Lead_Conversion_Architecture.md",
+      "content": "# Lead-to-Deal Conversion & Automated Invoice Trigger — System Architecture\n\n| Field | Value |\n|-------|--------|\n| **Space** | CRM Platform |\n| **Page ID** | CONF-CRM-ARCH-014 |\n| **Owner** | Platform Engineering (Commercial West) |\n| **Last reviewed** | 2026-01-15 |\n| **Status** | Current |\n| **Related Jira** | CRM-215, CRM-530, CRM-501, BILL-088, CRM-601 |\n\n---\n\n## 1. Purpose\n\nThis page describes the **production path** for converting a **QUALIFIED** sales lead into a deal, and optionally drafting an invoice through the internal billing service. It supersedes the retired v1 flow documented in [CRM-401](https://jira.example/browse/CRM-401) (removed Q4 2025).\n\n**In scope:** `crm-web-ui`, `crm-deals-api`, `crm-billing-service`  \n**Out of scope:** `Email_Campaigns` (see Epic **CRM-803** — separate marketing stack)\n\n---\n\n## 2. Active Jira epics & stories (2025–2026)\n\n| Epic / anchor | Repo | What it covers |\n|---------------|------|----------------|\n| **CRM-530** — CRM app shell and entity pages | `crm-web-ui` | Navigation, dashboard, leads/deals/accounts/tasks/**invoices** UI (`/invoices` finance queue — CRM-525) |\n| **CRM-215** — v2 lead convert API | `crm-deals-api` | `POST /api/v2/leads/{id}/convert`, status gates, Enterprise validation |\n| **CRM-501** — Invoice BFF | `crm-deals-api` | Browser-facing `GET/POST /api/v2/invoices/*` proxies to billing |\n| **BILL-088** / **CRM-601** | `crm-billing-service` | Draft invoice + **Enterprise > $50,000** → `PENDING_FINANCE_APPROVAL` (policy effective 2026-01-01) |\n\nSupporting Done work: **CRM-312** (convert modal), **CRM-198** (409 on double convert), **CRM-187** (`billingClient`).\n\n---\n\n## 3. High-level component diagram\n\n```mermaid\nflowchart LR\n  subgraph Browser\n    UI[crm-web-ui :5173]\n  end\n\n  subgraph DMZ_or_Edge\n    DEALS[crm-deals-api :8081]\n  end\n\n  subgraph Internal_Network\n    BILL[crm-billing-service :8082]\n  end\n\n  UI -->|\"/api/* proxied in dev\"| DEALS\n  UI -->|\"POST /api/v2/leads/{id}/convert\"| DEALS\n  DEALS -->|\"POST /internal/v1/invoices/draft if autoInvoice\"| BILL\n  DEALS -->|\"BFF: list/approve invoices\"| BILL\n```\n\n**Trust boundary:** The browser **must not** call `crm-billing-service` directly. Finance actions use the deals-api BFF (**CRM-501**, **CRM-503**).\n\n---\n\n## 4. Primary user journey (happy path)\n\n1. **AE** opens **`/leads/{id}/convert`** in `crm-web-ui` (**CRM-312**).\n2. UI validates:\n   - **Enterprise:** `dealValue >= 10_000` and **Tax ID** required (mirrors API).\n   - Currencies: USD, EUR, GBP.\n3. UI sends **`POST /api/v2/leads/{id}/convert`** with `{ dealValue, currency, accountTier, autoInvoice, taxId? }`.\n4. **crm-deals-api** (`leadConversionController`):\n   - 404 if lead missing.\n   - **409** if status is `CONVERTED` or `DISQUALIFIED` (**CRM-198**).\n   - **422** if not `QUALIFIED`.\n   - Creates **Deal** (stage `PROPOSAL`), marks lead `CONVERTED`, persists to in-memory deal store (**CRM-326**).\n5. If `autoInvoice === true`, deals-api calls **`POST /internal/v1/invoices/draft`** via `billingClient` (**CRM-187**).\n6. **crm-billing-service** sets invoice status:\n   - Default: **`DRAFT`**\n   - **Enterprise** and **dealValue > 50_000**: **`PENDING_FINANCE_APPROVAL`** (**BILL-088**, policy **CRM-601**)\n7. Response **201** includes `deal` and optional `invoice` summary to UI.\n8. Finance user opens **`/invoices`**, lists via **`GET /api/v2/invoices`**, approves with **`POST /api/v2/invoices/{id}/approve`** → billing **`POST /internal/v1/invoices/{id}/approve`** → status returns to **`DRAFT`**.\n\n---\n\n## 5. Key API surface (reference)\n\n| Step | Method | Path | Service |\n|------|--------|------|---------|\n| Convert | POST | `/api/v2/leads/{id}/convert` | deals-api |\n| List invoices (UI) | GET | `/api/v2/invoices` | deals-api → billing |\n| Approve (UI) | POST | `/api/v2/invoices/{id}/approve` | deals-api → billing |\n| Draft (internal) | POST | `/internal/v1/invoices/draft` | billing-service |\n\nFull catalog: repo `API_CATALOG.md`.\n\n---\n\n## 6. Error & edge-case handling (architecture notes)\n\n| Scenario | HTTP | Ticket |\n|----------|------|--------|\n| Double convert click / already converted | 409 | CRM-198, CRM-317 |\n| Enterprise missing Tax ID | 422 | CRM-318 |\n| Billing down during convert | 502 `DOWNSTREAM_FAILURE` | CRM-320 |\n| Finalize while pending finance approval | 409 (billing) | BILL-091 |\n\n**Known gap (POC):** If billing fails after deal creation, deal may exist without invoice (**CRM-321**) — manual finance reconciliation; retry queue not implemented.\n\n---\n\n## 7. Local development topology\n\n| Service | Port | Notes |\n|---------|------|--------|\n| crm-web-ui | 5173 | Vite proxies `/api` → 8081 (**CRM-287**) |\n| crm-deals-api | 8081 | `BILLING_SERVICE_URL=http://localhost:8082` |\n| crm-billing-service | 8082 | Internal only |\n\nSeed lead for QA: **`lead_7f3a9c`** (**CRM-104**) — `QUALIFIED`.\n\n---\n\n## 8. Deprecated / do not use\n\n- **`POST /api/v1/leads/convert`** — removed (**CRM-401**, **CRM-715** cancelled).\n- **$25,000** enterprise finance threshold — replaced by **$50,000** (**CRM-601**); old memo was **BILL-040**.\n\n---\n\n## 9. Change log\n\n| Date | Author | Change |\n|------|--------|--------|\n| 2026-01-15 | A. Morgan | Documented $50k policy (**CRM-601**), invoice BFF + `/invoices` UI |\n| 2025-12-11 | Eng | Added CRM-530 shell routes |\n| 2025-10-22 | Eng | Initial v2 architecture (**CRM-215**) |"
+    }
+  },
+  {
+    "artifact_id": "GDrive_CRM_QA_Standards",
+    "ingest_decision": "KEEP",
+    "drop_reason": null,
+    "sub_project": "Cross_System",
+    "feature_tags": [
+      "qa-standards",
+      "gherkin",
+      "negative-testing",
+      "security",
+      "definition-of-done"
+    ],
+    "artifact_type": "QA_Standard",
+    "is_potentially_stale": false,
+    "referenced_endpoints_or_prs": [
+      "/api/v2/leads/{id}/convert",
+      "/internal/v1/invoices/draft",
+      "/api/v2/invoices/{id}/approve",
+      "/internal/v1/*"
+    ],
+    "relevance_score": 5,
+    "clean_summary": "This document defines the mandatory QA test case standards, required fields, Gherkin formatting rules, and negative test categories for CRM engineering stories. It establishes cross-repo traceability and definition of done criteria for features across leads, deals, and billing.",
+    "source_type": "doc",
+    "source_path": "poc_data/docs/GDrive_CRM_QA_Standards.md",
+    "raw": {
+      "artifact_id": "GDrive_CRM_QA_Standards",
+      "source_path": "poc_data/docs/GDrive_CRM_QA_Standards.md",
+      "content": "# CRM Engineering — QA Test Case Standards\n\n| Field | Value |\n|-------|--------|\n| **Folder** | GDrive › Engineering › Quality › CRM |\n| **Document** | QA-STD-CRM-001 |\n| **Version** | 3.2 |\n| **Effective** | 2025-09-01 |\n| **Owner** | QA Guild (Commercial Products) |\n| **Applies to** | Leads_Deals, Billing, Web_UI sub-projects |\n\n---\n\n## 1. Purpose\n\nEvery CRM feature ticket in **Done** status must have linked test evidence in Zephyr (or markdown in repo for POC squads). These standards apply to cross-repo flows such as **lead convert → deal → auto-invoice** (**CRM-215**, **CRM-312**, **BILL-088**).\n\n---\n\n## 2. Required fields per test case\n\nEach test case **must** include all of the following before sprint sign-off:\n\n| Field | Required | Example |\n|-------|----------|---------|\n| **Test ID** | Yes | `TC-CRM-CONV-012` |\n| **Title** | Yes | `Enterprise convert with auto-invoice triggers billing draft` |\n| **Jira link** | Yes | `CRM-312`, `CRM-215` |\n| **Priority** | Yes | P1 / P2 / P3 |\n| **Component** | Yes | `crm-web-ui` \\| `crm-deals-api` \\| `crm-billing-service` |\n| **Preconditions** | Yes | Billing on :8082; lead `lead_7f3a9c` QUALIFIED |\n| **Test data** | Yes | Fixtures, JSON payloads, seed IDs |\n| **Steps** | Yes | Numbered; one action per step |\n| **Expected result** | Yes | Observable HTTP status, UI state, DB/memory record |\n| **Postconditions / cleanup** | Yes | Reset seed or document irreversible convert |\n| **Automation ID** | If automated | `e2e/convert-enterprise.spec.ts` |\n| **Negative tags** | See §4 | `NEG-409`, `NEG-422`, `SEC-001` |\n\nTest cases missing **Preconditions** or **Expected result** are rejected in QA review.\n\n---\n\n## 3. Gherkin format (mandatory for integration/E2E)\n\nUser-facing and multi-service scenarios **must** be written in Gherkin in addition to step tables:\n\n```gherkin\nFeature: Lead to deal conversion with auto-invoice\n  Background:\n    Given crm-billing-service is healthy on port 8082\n    And lead \"lead_7f3a9c\" exists with status \"QUALIFIED\"\n\n  @CRM-215 @P1\n  Scenario: Successful Enterprise convert drafts invoice pending finance when over 50k\n    Given I am on \"/leads/lead_7f3a9c/convert\"\n    When I set deal value to 75000\n    And I set account tier to \"Enterprise\"\n    And I enter tax id \"US-998877\"\n    And I enable auto-invoice\n    And I submit the convert form\n    Then the API returns 201\n    And the invoice status is \"PENDING_FINANCE_APPROVAL\"\n```\n\n**Rules:**\n\n- Use **Given / When / Then** — not free-form paragraphs.\n- Tag with at least one Jira ID (`@CRM-215`).\n- Background steps must not duplicate per-scenario preconditions unless scenario-specific.\n\n---\n\n## 4. Mandatory test categories\n\n### 4.1 Negative functional tests (required for every API story)\n\nAt least **three** negative cases per new endpoint:\n\n| Category | Example (convert flow) | Ticket ref |\n|----------|----------------------|------------|\n| Invalid input | Missing Tax ID for Enterprise | CRM-318 |\n| State conflict | Convert already CONVERTED lead → 409 | CRM-198 |\n| Downstream failure | Billing unavailable → 502 | CRM-320 |\n\n### 4.2 Security tests (required per epic)\n\n| SEC ID | Requirement |\n|--------|-------------|\n| **SEC-001** | Browser cannot call `/internal/v1/*` billing URLs directly (BFF only) |\n| **SEC-002** | No sensitive billing errors leak stack traces to UI |\n| **SEC-003** | Authorization placeholder documented (POC may stub `users/me`) |\n\n### 4.3 Regression anchors\n\nThese flows must stay in the **smoke suite** each release:\n\n1. QUALIFIED convert → deal created (**CRM-326**)\n2. Enterprise min value 10_000 (**CRM-319**)\n3. Finance approve from `/invoices` (**CRM-525**, **BILL-102**)\n\n---\n\n## 5. Cross-repo traceability matrix (example)\n\n| Test ID | UI step | deals-api | billing | Jira |\n|---------|---------|-----------|---------|------|\n| TC-CRM-CONV-012 | Submit convert modal | POST `/api/v2/leads/{id}/convert` | POST `/internal/v1/invoices/draft` | CRM-312, CRM-215 |\n| TC-CRM-INV-003 | Click Approve | POST `/api/v2/invoices/{id}/approve` | POST `.../approve` | CRM-525 |\n\n---\n\n## 6. Evidence & definition of done linkage\n\nA Jira story is **not Done** unless:\n\n1. Test cases exist with all required fields (§2).\n2. Gherkin exists for P1/P2 integration paths (§3).\n3. Negative + SEC tags present (§4).\n4. PR link in Jira matches deployed repos (`crm-deals-api#142`, etc.).\n\n---\n\n## 7. Out of scope for CRM QA (do not file here)\n\n- **Email_Campaigns** (Epic **CRM-803**) — use Marketing QA-STD-MKT-002.\n- **AI Lead Scoring** — no production UI; see meeting notes only (not testable).\n\n---\n\n## 8. Revision history\n\n| Version | Date | Notes |\n|---------|------|-------|\n| 3.2 | 2025-09-01 | Added mandatory Gherkin for cross-service flows |\n| 3.1 | 2025-06-10 | SEC-001 BFF billing boundary |\n| 3.0 | 2025-01-15 | Initial CRM 3-repo standards |"
+    }
+  }
+]

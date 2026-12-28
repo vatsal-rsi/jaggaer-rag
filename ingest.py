@@ -15,7 +15,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Dict, List, Literal, Optional
 
 from dotenv import load_dotenv
 from google import genai
@@ -37,13 +37,13 @@ MAX_ATTEMPTS = 6
 MIN_REQUEST_INTERVAL_SECONDS = 4.5
 _next_request_at = 0.0
 
-PROMPT_2A = """You are a Data Hygiene & Taxonomy Classifier for an enterprise CRM knowledge base.
-Analyze the following raw artifact (Jira ticket, Confluence page, or Google Doc) and return ONLY valid JSON matching the schema below.
+PROMPT_2A = """You are a Data Hygiene & Taxonomy Classifier for an Apache OFBiz knowledge base.
+Analyze the following raw artifact (Jira ticket, internal doc, or AsciiDoc excerpt) and return ONLY valid JSON matching the schema below.
 
 Classification Rules:
 - Set `ingest_decision` to "DROP" if the Jira status is `Won't Fix`, `Duplicate`, or `Cancelled`, OR if the document is pure meeting chatter with no implemented requirements.
-- Set `is_potentially_stale` to true if it references deprecated APIs (`/v1/`) or lacks updates since 2024 while describing core workflows.
-- Assign `sub_project` strictly from: ["Leads_Deals", "Billing", "Web_UI", "Email_Campaigns", "Cross_System", "Unknown"].
+- Set `is_potentially_stale` to true if it describes removed components or conflicts with the current ofbiz-framework tree.
+- Assign `sub_project` strictly from: ["Framework", "Applications", "Themes", "Plugins", "Cross_Component", "Unknown"].
 - Assign `relevance_score` from 1 (noise) to 5 (authoritative spec or critical bug edge case).
 
 Output JSON Schema:
@@ -68,16 +68,16 @@ RAW ARTIFACT:
 class HygieneRecord(BaseModel):
     artifact_id: str
     ingest_decision: Literal["KEEP", "DROP"]
-    drop_reason: str | None = None
+    drop_reason: Optional[str] = None
     sub_project: Literal[
-        "Leads_Deals",
-        "Billing",
-        "Web_UI",
-        "Email_Campaigns",
-        "Cross_System",
+        "Framework",
+        "Applications",
+        "Themes",
+        "Plugins",
+        "Cross_Component",
         "Unknown",
     ]
-    feature_tags: list[str]
+    feature_tags: List[str]
     artifact_type: Literal[
         "Feature_Spec",
         "Bug_Edge_Case",
@@ -86,7 +86,7 @@ class HygieneRecord(BaseModel):
         "Deprecated",
     ]
     is_potentially_stale: bool
-    referenced_endpoints_or_prs: list[str]
+    referenced_endpoints_or_prs: List[str]
     relevance_score: int = Field(ge=1, le=5)
     clean_summary: str
 
@@ -96,11 +96,11 @@ class Artifact:
     artifact_id: str
     source_type: Literal["jira", "doc"]
     source_path: str
-    payload: dict[str, Any]
-    jira_status: str | None = None
+    payload: Dict[str, Any]
+    jira_status: Optional[str] = None
 
 
-def normalize_status(status: str | None) -> str:
+def normalize_status(status: Optional[str]) -> str:
     if not status:
         return ""
     return status.replace("\u2019", "'").replace("`", "'").strip().casefold()
@@ -209,7 +209,7 @@ def wait_for_request_slot(extra_seconds: float = 0) -> None:
 def classify(client: genai.Client, artifact: Artifact, model: str) -> HygieneRecord:
     raw = json.dumps(artifact.payload, ensure_ascii=False, indent=2)
     prompt = PROMPT_2A.replace("{{RAW_ARTIFACT_JSON}}", raw)
-    last_error: Exception | None = None
+    last_error: Optional[Exception] = None
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
@@ -275,7 +275,7 @@ def load_rows(path: Path) -> list[dict[str, Any]]:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Classify and filter the CRM knowledge corpus.")
+    parser = argparse.ArgumentParser(description="Classify and filter the OFBiz knowledge corpus docs and Jira.")
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -292,7 +292,7 @@ def parse_args() -> argparse.Namespace:
         "--start",
         type=int,
         default=1,
-        help="1-based corpus index to resume from (18 continues after CRM-460)",
+        help="1-based corpus index to resume from (for resuming long ingest runs)",
     )
     return parser.parse_args()
 

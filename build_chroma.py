@@ -1,12 +1,14 @@
+import argparse
 import json
+import os
 import re
 import time
 from pathlib import Path
+
 import chromadb
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from dotenv import load_dotenv
-import os
 
 ROOT = Path(__file__).resolve().parent
 
@@ -14,8 +16,12 @@ ROOT = Path(__file__).resolve().parent
 CLEANED_DOCS_FILE = Path("poc_data/hygiene/kept.json")
 CODE_INDEX_FILE = Path("poc_data/code_index.json")
 CHROMA_DIR = "poc_data/chroma_db"
-COLLECTION_NAME = "crm_knowledge_base"
+COLLECTION_NAME = "ofbiz_knowledge_base"
 EMBED_MODEL = "gemini-embedding-001"
+DEFAULT_BATCH_SIZE = int(os.environ.get("EMBED_BATCH_SIZE", "16"))
+MIN_REQUEST_INTERVAL_SECONDS = float(os.environ.get("EMBED_REQUEST_INTERVAL_SECONDS", "1.0"))
+MAX_QUOTA_WAIT_SECONDS = float(os.environ.get("EMBED_MAX_QUOTA_WAIT_SECONDS", "180"))
+_next_request_at = 0.0
 
 load_dotenv(ROOT / ".env")
 api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -33,20 +39,60 @@ def normalize_endpoint(raw: str) -> str:
     return text.rstrip("/")
 
 
-def embed_text(text: str, max_retries: int = 3) -> list[float]:
-    """Generates a retrieval embedding with basic retry for API rate limits."""
+def retry_delay_seconds(exc: Exception, attempt: int) -> float:
+    message = str(exc)
+    match = re.search(
+        r"retry in ([0-9]+(?:\.[0-9]+)?)([smh])",
+        message,
+        re.IGNORECASE,
+    )
+    if not match:
+        match = re.search(
+            r"retryDelay['\"]?\s*:\s*'([0-9]+(?:\.[0-9]+)?)([smh])",
+            message,
+            re.IGNORECASE,
+        )
+    if not match:
+        return float(4 * attempt)
+    value = float(match.group(1))
+    multiplier = {"s": 1, "m": 60, "h": 3600}[match.group(2).lower()]
+    return value * multiplier + 1
+
+
+def wait_for_request_slot() -> None:
+    global _next_request_at
+    delay = _next_request_at - time.monotonic()
+    if delay > 0:
+        time.sleep(delay)
+    _next_request_at = time.monotonic() + MIN_REQUEST_INTERVAL_SECONDS
+
+
+def embed_texts(texts: list[str], max_retries: int = 3) -> list[list[float]]:
+    """Embeds a batch while respecting API rate-limit retry guidance."""
     for attempt in range(1, max_retries + 1):
         try:
+            wait_for_request_slot()
             resp = client.models.embed_content(
                 model=EMBED_MODEL,
-                contents=text,
+                contents=texts,
                 config=types.EmbedContentConfig(task_type="RETRIEVAL_DOCUMENT"),
             )
-            return resp.embeddings[0].values
+            vectors = [embedding.values for embedding in resp.embeddings]
+            if len(vectors) != len(texts):
+                raise RuntimeError(
+                    f"Embedding API returned {len(vectors)} vectors for {len(texts)} texts"
+                )
+            return vectors
         except Exception as e:
             if attempt == max_retries:
                 raise
-            wait = 4 * attempt
+            wait = retry_delay_seconds(e, attempt)
+            if wait > MAX_QUOTA_WAIT_SECONDS:
+                raise RuntimeError(
+                    f"Embedding quota will not recover within "
+                    f"{MAX_QUOTA_WAIT_SECONDS:.0f}s; update the API key or retry later. "
+                    f"Provider error: {e}"
+                ) from e
             print(f"  [RETRY {attempt}/{max_retries}] Embedding error: {e}. Waiting {wait}s...")
             time.sleep(wait)
 
@@ -163,31 +209,98 @@ def build_code_records(code_repos: list[dict]) -> list[tuple[str, str, dict]]:
     return records
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Embed hygiene and code records into a resumable Chroma collection."
+    )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=DEFAULT_BATCH_SIZE,
+        help=f"Texts per embedding request (default: {DEFAULT_BATCH_SIZE}).",
+    )
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Delete the existing collection and rebuild every vector.",
+    )
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+    if args.batch_size < 1:
+        raise SystemExit("--batch-size must be at least 1")
+
     docs = json.loads(CLEANED_DOCS_FILE.read_text(encoding="utf-8"))
     code_repos = json.loads(CODE_INDEX_FILE.read_text(encoding="utf-8"))
 
     all_records = build_doc_records(docs) + build_code_records(code_repos)
     print(f"[INFO] Preparing to embed {len(all_records)} total records into ChromaDB...")
+    expected_ids = [record[0] for record in all_records]
+    if len(expected_ids) != len(set(expected_ids)):
+        raise SystemExit("Generated record IDs are not unique")
 
     chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
-    try:
-        chroma_client.delete_collection(name=COLLECTION_NAME)
-    except Exception:
-        pass
-    collection = chroma_client.create_collection(name=COLLECTION_NAME)
+    if args.reset:
+        try:
+            chroma_client.delete_collection(name=COLLECTION_NAME)
+        except Exception:
+            pass
+    collection = chroma_client.get_or_create_collection(name=COLLECTION_NAME)
 
-    for idx, (rec_id, text, metadata) in enumerate(all_records, start=1):
-        vector = embed_text(text)
-        collection.upsert(
-            ids=[rec_id],
-            embeddings=[vector],
-            documents=[text],
-            metadatas=[metadata],
+    stored = collection.get(include=["documents", "metadatas"])
+    existing = {
+        rec_id: (document, metadata)
+        for rec_id, document, metadata in zip(
+            stored["ids"],
+            stored["documents"],
+            stored["metadatas"],
         )
-        print(f"  [{idx}/{len(all_records)}] Embedded: {rec_id} -> source_id={metadata['source_id']}")
+    }
+    expected_id_set = set(expected_ids)
+    stale_ids = set(existing) - expected_id_set
+    if stale_ids:
+        print(
+            f"[WARN] Collection contains {len(stale_ids)} records not present in "
+            "the current inputs; they are left untouched."
+        )
 
-    print(f"\n[DONE] ChromaDB ready at '{CHROMA_DIR}' with {collection.count()} vectors.")
+    pending = [
+        record
+        for record in all_records
+        if existing.get(record[0]) != (record[1], record[2])
+    ]
+    current = len(all_records) - len(pending)
+    print(
+        f"[INFO] Resuming with {current} current records and "
+        f"{len(pending)} records pending."
+    )
+
+    for offset in range(0, len(pending), args.batch_size):
+        batch = pending[offset:offset + args.batch_size]
+        vectors = embed_texts([text for _, text, _ in batch])
+        collection.upsert(
+            ids=[rec_id for rec_id, _, _ in batch],
+            embeddings=vectors,
+            documents=[text for _, text, _ in batch],
+            metadatas=[metadata for _, _, metadata in batch],
+        )
+        completed = current + offset + len(batch)
+        print(
+            f"  [{completed}/{len(all_records)}] Embedded batch of {len(batch)}: "
+            f"{batch[0][0]} ... {batch[-1][0]}"
+        )
+
+    final_ids = set(collection.get()["ids"])
+    missing = expected_id_set - final_ids
+    if missing:
+        raise RuntimeError(f"Chroma collection is missing {len(missing)} expected records")
+    print(
+        f"\n[DONE] ChromaDB ready at '{CHROMA_DIR}' with "
+        f"{len(expected_id_set)} current-input vectors "
+        f"({collection.count()} total stored)."
+    )
 
 
 if __name__ == "__main__":

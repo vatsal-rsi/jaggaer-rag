@@ -1,65 +1,64 @@
-# Jaggaer RAG — Synthetic multi-repo CRM
+# Jaggaer RAG — Apache OFBiz POC
 
-Three independent repositories model **Lead-to-Deal Conversion & Automated Invoice Trigger** for RAG evaluation.
+RAG evaluation corpus centered on **Apache OFBiz** across the six checked-out repositories under `poc_data/repos/`.
 
-| Repository | Stack | Port |
-|------------|-------|------|
-| [crm-web-ui](./poc_data/repos/crm-web-ui) | React + TypeScript (Vite) | 5173 |
-| [crm-deals-api](./poc_data/repos/crm-deals-api) | Node.js + Express | 8081 |
-| [crm-billing-service](./poc_data/repos/crm-billing-service) | Python + FastAPI | 8082 |
+| Repository | Path | Description |
+|------------|------|-------------|
+| **ofbiz-framework** | [poc_data/repos/ofbiz-framework](./poc_data/repos/ofbiz-framework) | Current framework, themes, build, and platform services |
+| **ofbiz-applications** | [poc_data/repos/ofbiz-applications](./poc_data/repos/ofbiz-applications) | Current business application components |
+| **ofbiz-plugins** | [poc_data/repos/ofbiz-plugins](./poc_data/repos/ofbiz-plugins) | Optional plugins and examples |
+| **ofbiz-site** | [poc_data/repos/ofbiz-site](./poc_data/repos/ofbiz-site) | Public website content and templates |
+| **ofbiz-tools** | [poc_data/repos/ofbiz-tools](./poc_data/repos/ofbiz-tools) | Release and operational tooling |
+| **ofbiz** | [poc_data/repos/ofbiz](./poc_data/repos/ofbiz) | Legacy pre-split repository snapshot |
 
-## Quick start (all services)
-
-Terminal 1 — billing:
-
-```bash
-cd poc_data/repos/crm-billing-service
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8082
-```
-
-Terminal 2 — deals API:
-
-```bash
-cd poc_data/repos/crm-deals-api
-npm install && npm run dev
-```
-
-Terminal 3 — UI:
-
-```bash
-cd poc_data/repos/crm-web-ui
-npm install && npm run dev
-```
-
-Open http://localhost:5173/leads/lead_7f3a9c/convert
-
-## Hidden business rule (RAG trap)
-
-Documented only in code (`crm-billing-service`): **Enterprise** deals with **deal value > 50,000** get invoice status `PENDING_FINANCE_APPROVAL` instead of `DRAFT`.
-
-## Folder trees
-
-See [REPOSITORY_TREES.md](./REPOSITORY_TREES.md).
-
-## API & UI surface
-
-Corpus lives under [poc_data/](./poc_data):
+## Corpus layout
 
 ```
 poc_data/
-├── repos/
-│   ├── crm-web-ui/
-│   ├── crm-deals-api/
-│   └── crm-billing-service/
-├── jira_tickets.json
-├── docs/
-└── golden_eval.json
+├── repos/                    # six OFBiz source repositories
+├── docs/                     # Confluence/GDrive-style markdown (100 pages)
+├── jira_tickets.json         # source-grounded OFBiz Jira corpus (500 tickets)
+├── code_index.json           # output of ingest_code.py
+├── hygiene/kept.json         # output of ingest.py (doc hygiene)
+├── graph.json                # output of build_graph.py
+├── chroma_db/                # output of build_chroma.py
+└── golden_eval.json          # golden eval queries
 ```
 
-- **98 synthetic Jira tickets** for RAG noise/supersession tests — [poc_data/jira_tickets.json](./poc_data/jira_tickets.json)
-- **Internal docs (Confluence/GDrive style)** — [poc_data/docs/](./poc_data/docs/) (architecture, stale billing policy, QA standards, noisy meeting notes)
-- **Golden eval dataset (30 queries)** — [poc_data/golden_eval.json](./poc_data/golden_eval.json)
-- **38 HTTP endpoints** across deals + billing — see [API_CATALOG.md](./API_CATALOG.md)
-- **11 UI routes** including dashboard, leads, deals pipeline, accounts, contacts, tasks, invoices, settings
+CRM sample repos (`crm-web-ui`, `crm-deals-api`, `crm-billing-service`) and CRM-specific docs/tickets have been **removed** from this workspace.
+
+## Pipeline (run in order)
+
+Requires `GEMINI_API_KEY` in `.env` (see `.env.example`).
+
+```bash
+pip install -r requirements.txt
+
+# 1) Sample OFBiz sources → structured code index (Gemini)
+python ingest_code.py
+
+# 2) Classify docs + Jira → poc_data/hygiene/kept.json
+python ingest.py
+
+# 3) Knowledge graph
+python build_graph.py
+
+# 4) Vector store (new collection: ofbiz_knowledge_base)
+python build_chroma.py
+
+# 5) Ask questions / run golden eval
+python pipeline.py
+python evaluate.py --limit 2
+```
+
+### OFBiz code indexing
+
+`ingest_code.py` parses OFBiz controller and service-definition XML locally, so
+code indexing does not consume Gemini quota. It balances results across source
+files and defaults to 600 routes and 600 services per repository. Adjust
+`CODE_INDEX_MAX_ROUTES_PER_REPO` and `CODE_INDEX_MAX_SERVICES_PER_REPO`, or pass
+`--max-routes` and `--max-services`, to change the index size.
+
+## Golden evaluation
+
+Starter set: [poc_data/golden_eval.json](./poc_data/golden_eval.json). Expand with OFBiz-specific queries as you add Jira/docs.

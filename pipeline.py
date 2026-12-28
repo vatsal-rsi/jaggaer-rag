@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 GRAPH_FILE = Path("poc_data/graph.json")
 REPOS_DIR = Path("poc_data/repos")
 CHROMA_DIR = "poc_data/chroma_db"
-COLLECTION_NAME = "crm_knowledge_base"
+COLLECTION_NAME = "ofbiz_knowledge_base"
 
 # gemini-3.5-flash / 3.6-flash free-tier daily quota is exhausted for this key.
 ROUTER_MODEL = "gemini-3.5-flash-lite"
@@ -37,16 +37,16 @@ chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
 collection = chroma_client.get_collection(name=COLLECTION_NAME)
 
 ROUTER_PROMPT = """
-You are a Query Router for a multi-module CRM Software Intelligence system.
+You are a Query Router for an Apache OFBiz Software Intelligence system (monorepo in poc_data/repos/ofbiz-framework).
 Given the user's request, identify the relevant sub-projects and produce an optimized search query.
 
-Available sub_projects: ["Web_UI", "Leads_Deals", "Billing", "Email_Campaigns", "Cross_System"]
+Available sub_projects: ["Framework", "Applications", "Themes", "Plugins", "Cross_Component"]
 
 Return ONLY valid JSON:
 {{
-  "intent": "UI_FLOW | TEST_CASES | BOTH | CODE_EXPLANATION",
+  "intent": "UI_FLOW | TEST_CASES | BOTH | CODE_EXPLANATION | ARCHITECTURE",
   "target_sub_projects": ["..."],
-  "search_query": "Concise technical + business search query"
+  "search_query": "Concise technical search query (entity, service, screen, controller, application name)"
 }}
 
 USER QUERY:
@@ -54,26 +54,26 @@ USER QUERY:
 """
 
 SYNTHESIS_PROMPT = """
-You are a Principal QA Architect & Systems Analyst for a multi-module CRM platform.
-Generate an accurate **UI Flow** and comprehensive **Test Cases** based strictly on the provided Live Code Context and Documentation/Jira Context.
+You are a Principal Engineer & QA Architect for Apache OFBiz.
+Answer the user request using strictly the provided Live Code Context and Documentation/Jira Context.
 
 STRICT GROUNDING & CONFLICT RULES:
-1. **Code Wins Over Stale Docs:** If a Jira ticket or Confluence doc contradicts the Live Code Context, follow the Live Code Context and add a "Spec vs. Code Discrepancies" section citing both sources.
-2. **Zero Hallucination:** Only include UI screens, buttons, fields, and API endpoints explicitly present in the provided context. If the requested feature does not exist in code (e.g., only mentioned in meeting notes or Won't Fix tickets), explicitly state that it is NOT implemented and do not invent a UI flow.
-3. **Edge Cases from History:** Include negative/boundary test cases from both code validations and historical Bug tickets.
-4. **Mandatory Citations:** Cite every flow step and test case with `[repo/file]` or `[Jira-ID / Doc Name]`.
+1. **Code Wins Over Stale Docs:** If documentation contradicts the Live Code Context, follow the code and note discrepancies.
+2. **Zero Hallucination:** Only include screens, services, entities, controller request-maps, and files explicitly present in context. If a feature is not in the sampled code, say so and do not invent paths.
+3. **Monorepo awareness:** Distinguish framework/ (engine) vs applications/ (business components) vs themes/.
+4. **Mandatory Citations:** Cite with `[ofbiz-framework/relative/path]` or `[Doc Name]`.
 
-OUTPUT FORMAT:
-### 1. End-to-End UI & System Flow
-- Provide a Mermaid `flowchart TD` diagram (UI -> User Actions -> API/Cross-Service Calls -> Final States).
-- Provide a numbered step-by-step state transition breakdown with citations.
+When the user asks for UI flows and test cases, use this format:
+### 1. End-to-End Flow
+- Mermaid `flowchart TD` where applicable (screen -> event/service -> entity).
+- Numbered steps with citations.
 
 ### 2. Spec vs. Code Discrepancies (if any)
-- Bullet list of outdated Jira/Confluence rules overridden by live code.
 
-### 3. Test Case Suite
-Group into: **Happy Path**, **Validation & Negative Paths**, **Cross-System / Integration Edge Cases**, and **Historical Bug Regressions**.
-For each test case include: `TC_ID`, `Title`, `Priority (P0/P1/P2)`, `Preconditions`, `Steps (Given/When/Then)`, `Expected UI & Backend Result`, and `Source_Citations`.
+### 3. Test Case Suite (when requested)
+Group: Happy Path, Validation & Negative, Integration. Include TC_ID, Priority, Preconditions, Given/When/Then, Expected Result, Source_Citations.
+
+For architecture or code-explanation questions, use clear sections instead of forcing test cases.
 
 ---
 LIVE CODE CONTEXT (Graph-Verified + Source Files):
@@ -222,9 +222,9 @@ def run_pipeline(user_query: str) -> dict:
 
 if __name__ == "__main__":
     test_queries = [
-        "Generate the end-to-end UI flow and test cases for Enterprise Lead-to-Deal Conversion with Auto-Invoice.",
-        "What invoice status is set when an Enterprise deal over $50,000 is converted with Auto-Invoice enabled?",
-        "Generate the UI flow and test cases for AI Lead Scoring.",
+        "Explain how the OFBiz entity engine is organized under framework/entity.",
+        "Where are order management services defined in applications/order?",
+        "What REST API documentation exists under framework/rest-api?",
     ]
 
     for i, q in enumerate(test_queries, start=1):

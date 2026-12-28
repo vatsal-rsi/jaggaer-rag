@@ -1,26 +1,267 @@
 [
   {
     "eval_id": "OFBIZ-EVAL-001",
-    "category": "framework",
+    "category": "documentation",
     "query": "Where is the OFBiz entity engine defined and what is its primary responsibility?",
     "expected_sub_projects": ["Framework"],
+    "expected_retrieval_ids_any": [
+      "Confluence_Entity_Engine",
+      "Confluence_Source_ofbiz_framework__framework_entity"
+    ],
+    "expected_graph_nodes": [],
+    "expected_loaded_files": [],
     "must_include_routes_or_endpoints": [],
     "must_include_business_rules": [
-      "Entity engine manages persistent data model and CRUD against the database"
+      "The entity engine is under framework/entity in ofbiz-framework",
+      "It provides delegator and persistence support for entity XML models"
     ],
+    "must_include_answer_terms": ["entity", "persistence"],
+    "must_exclude_answer_terms": [],
     "must_exclude_stale_facts": [],
-    "expected_sources": ["ofbiz-framework/framework/entity"]
+    "expected_sources": [
+      "ofbiz-framework/framework/entity",
+      "Confluence_Entity_Engine"
+    ]
   },
   {
     "eval_id": "OFBIZ-EVAL-002",
-    "category": "applications",
-    "query": "How are order management screens and services organized in the order application?",
-    "expected_sub_projects": ["Applications"],
-    "must_include_routes_or_endpoints": [],
-    "must_include_business_rules": [
-      "Order app lives under applications/order with servicedef and widget definitions"
+    "category": "documentation",
+    "query": "What documentation UI does the OFBiz REST API scaffold expose?",
+    "expected_sub_projects": ["Framework"],
+    "expected_retrieval_ids_any": [
+      "OFBIZ-RAG-111",
+      "Confluence_Source_ofbiz_framework__framework_rest_api"
     ],
+    "expected_graph_nodes": [],
+    "expected_loaded_files": [],
+    "must_include_routes_or_endpoints": [
+      "framework/rest-api/webapp/docs"
+    ],
+    "must_include_business_rules": [
+      "The REST API scaffold exposes Swagger and ReDoc OpenAPI documentation"
+    ],
+    "must_include_answer_terms": ["Swagger", "ReDoc"],
+    "must_exclude_answer_terms": [],
     "must_exclude_stale_facts": [],
-    "expected_sources": ["ofbiz-framework/applications/order"]
+    "expected_sources": [
+      "OFBIZ-RAG-111",
+      "ofbiz-framework/framework/rest-api"
+    ]
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-003",
+    "category": "ui_to_java",
+    "query": "Which handler is called by the ecommerce onePageProcessOrder route?",
+    "expected_sub_projects": ["Plugins"],
+    "expected_retrieval_ids_any": [
+      "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder"
+    ],
+    "expected_graph_nodes": [
+      "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder",
+      "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#createOrder"
+    ],
+    "expected_loaded_files": [
+      "ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml"
+    ],
+    "must_include_routes_or_endpoints": [
+      "/ecommerce/control/onePageProcessOrder",
+      "CheckOutEvents#createOrder"
+    ],
+    "must_include_business_rules": [
+      "The route invokes the Java createOrder event"
+    ],
+    "must_include_answer_terms": [
+      "onePageProcessOrder",
+      "CheckOutEvents#createOrder"
+    ],
+    "must_exclude_answer_terms": ["SERVICE createOrder"],
+    "must_exclude_stale_facts": [],
+    "expected_sources": [
+      "ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml"
+    ]
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-004",
+    "category": "ui_to_service",
+    "query": "What service does the project manager createUserLogin route call?",
+    "expected_sub_projects": ["Plugins"],
+    "expected_retrieval_ids_any": [
+      "UI::ofbiz-plugins::/projectmgr/control/createUserLogin"
+    ],
+    "expected_graph_nodes": [
+      "UI::ofbiz-plugins::/projectmgr/control/createUserLogin",
+      "SERVICE createUserLogin"
+    ],
+    "expected_loaded_files": [
+      "ofbiz-plugins/projectmgr/webapp/projectmgr/WEB-INF/controller.xml",
+      "ofbiz-framework/framework/common/servicedef/services.xml"
+    ],
+    "must_include_routes_or_endpoints": [
+      "/projectmgr/control/createUserLogin",
+      "SERVICE createUserLogin"
+    ],
+    "must_include_business_rules": [
+      "The route requires authentication and HTTPS",
+      "The createUserLogin service uses LoginServices#createUserLogin"
+    ],
+    "must_include_answer_terms": [
+      "createUserLogin",
+      "LoginServices#createUserLogin"
+    ],
+    "must_exclude_answer_terms": [],
+    "must_exclude_stale_facts": [],
+    "expected_sources": [
+      "ofbiz-plugins/projectmgr/webapp/projectmgr/WEB-INF/controller.xml",
+      "ofbiz-framework/framework/common/servicedef/services.xml"
+    ]
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-005",
+    "category": "applications",
+    "query": "Which service and handler are used by the order manager massApproveOrders route?",
+    "expected_sub_projects": ["Applications"],
+    "expected_retrieval_ids_any": [
+      "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+      "SERVICE massChangeOrderApproved"
+    ],
+    "expected_graph_nodes": [
+      "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+      "SERVICE massChangeOrderApproved"
+    ],
+    "expected_loaded_files": [
+      "ofbiz-applications/order/webapp/ordermgr/WEB-INF/controller.xml",
+      "ofbiz-applications/order/servicedef/services.xml"
+    ],
+    "must_include_routes_or_endpoints": [
+      "/ordermgr/control/massApproveOrders",
+      "SERVICE massChangeOrderApproved"
+    ],
+    "must_include_business_rules": [
+      "The route calls massChangeOrderApproved",
+      "The service handler is OrderServices#massChangeApproved"
+    ],
+    "must_include_answer_terms": [
+      "massChangeOrderApproved",
+      "OrderServices#massChangeApproved"
+    ],
+    "must_exclude_answer_terms": [],
+    "must_exclude_stale_facts": [],
+    "expected_sources": [
+      "ofbiz-applications/order/webapp/ordermgr/WEB-INF/controller.xml",
+      "ofbiz-applications/order/servicedef/services.xml"
+    ]
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-006",
+    "category": "framework",
+    "query": "What service is invoked by the webtools ping route and what input field does the route accept?",
+    "expected_sub_projects": ["Framework"],
+    "expected_retrieval_ids_any": [
+      "UI::ofbiz-framework::/webtools/control/ping",
+      "SERVICE ping"
+    ],
+    "expected_graph_nodes": [
+      "UI::ofbiz-framework::/webtools/control/ping",
+      "SERVICE ping"
+    ],
+    "expected_loaded_files": [
+      "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml",
+      "ofbiz-framework/framework/common/servicedef/services_test.xml"
+    ],
+    "must_include_routes_or_endpoints": [
+      "/webtools/control/ping",
+      "SERVICE ping"
+    ],
+    "must_include_business_rules": [
+      "The route accepts a message field",
+      "The route invokes the ping service"
+    ],
+    "must_include_answer_terms": ["ping", "message"],
+    "must_exclude_answer_terms": [],
+    "must_exclude_stale_facts": [],
+    "expected_sources": [
+      "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml",
+      "ofbiz-framework/framework/common/servicedef/services_test.xml"
+    ]
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-007",
+    "category": "service",
+    "query": "Where is resetScheduledJob defined, what handler implements it, and what permission does it require?",
+    "expected_sub_projects": ["Framework"],
+    "expected_retrieval_ids_any": ["SERVICE resetScheduledJob"],
+    "expected_graph_nodes": ["SERVICE resetScheduledJob"],
+    "expected_loaded_files": [
+      "ofbiz-framework/framework/service/servicedef/services.xml"
+    ],
+    "must_include_routes_or_endpoints": ["SERVICE resetScheduledJob"],
+    "must_include_business_rules": [
+      "The service resets a stale scheduled job so it can be re-run",
+      "The Java handler is JobServices#resetJob",
+      "It requires SERVICE_INVOKE_ANY permission"
+    ],
+    "must_include_answer_terms": [
+      "JobServices#resetJob",
+      "SERVICE_INVOKE_ANY"
+    ],
+    "must_exclude_answer_terms": [],
+    "must_exclude_stale_facts": [],
+    "expected_sources": [
+      "ofbiz-framework/framework/service/servicedef/services.xml"
+    ]
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-008",
+    "category": "service_dependency",
+    "query": "What permission service is called when the example plugin creates an ExampleItem?",
+    "expected_sub_projects": ["Plugins"],
+    "expected_retrieval_ids_any": ["SERVICE createExampleItem"],
+    "expected_graph_nodes": [
+      "SERVICE createExampleItem",
+      "SERVICE exampleGenericPermission"
+    ],
+    "expected_loaded_files": [
+      "ofbiz-plugins/example/servicedef/services.xml"
+    ],
+    "must_include_routes_or_endpoints": [
+      "SERVICE createExampleItem",
+      "SERVICE exampleGenericPermission"
+    ],
+    "must_include_business_rules": [
+      "createExampleItem is an authenticated entity-auto service",
+      "It delegates permission checking to exampleGenericPermission"
+    ],
+    "must_include_answer_terms": [
+      "createExampleItem",
+      "exampleGenericPermission"
+    ],
+    "must_exclude_answer_terms": [],
+    "must_exclude_stale_facts": [],
+    "expected_sources": [
+      "ofbiz-plugins/example/servicedef/services.xml"
+    ]
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-009",
+    "category": "static_site",
+    "query": "Which static OFBiz website page describes inventory management?",
+    "expected_sub_projects": ["Cross_Component"],
+    "expected_retrieval_ids_any": [
+      "UI::ofbiz-site::/inventory-management.html"
+    ],
+    "expected_graph_nodes": [
+      "UI::ofbiz-site::/inventory-management.html"
+    ],
+    "expected_loaded_files": [
+      "ofbiz-site/inventory-management.html"
+    ],
+    "must_include_routes_or_endpoints": ["/inventory-management.html"],
+    "must_include_business_rules": [
+      "The page is a static site route in the ofbiz-site repository"
+    ],
+    "must_include_answer_terms": ["inventory-management.html"],
+    "must_exclude_answer_terms": [],
+    "must_exclude_stale_facts": [],
+    "expected_sources": ["ofbiz-site/inventory-management.html"]
   }
 ]

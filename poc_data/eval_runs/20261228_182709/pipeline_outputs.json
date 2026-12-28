@@ -1,0 +1,70 @@
+[
+  {
+    "eval_id": "OFBIZ-EVAL-001",
+    "query": "Where is the OFBiz entity engine defined and what is its primary responsibility?",
+    "latency_sec": 3.57,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Framework"
+      ],
+      "search_query": "Where is the OFBiz entity engine defined and what is its primary responsibility?\nTechnical search terms: Entity Engine definition architecture primary responsibility framework entity model"
+    },
+    "seed_source_ids": [
+      "Confluence_Entity_Engine",
+      "Confluence_Source_ofbiz_framework__framework_entity",
+      "Confluence_Source_ofbiz__framework_entity",
+      "Confluence_Source_ofbiz_framework__framework_entityext",
+      "ofbiz-framework"
+    ],
+    "graph_nodes_visited": [
+      "#1285",
+      "#2732",
+      "#2913",
+      "#2935",
+      "Confluence_Entity_Engine",
+      "Confluence_Source_ofbiz__framework_entity",
+      "Confluence_Source_ofbiz_framework__framework_entity",
+      "Confluence_Source_ofbiz_framework__framework_entityext",
+      "FEATURE::architecture",
+      "FEATURE::database",
+      "FEATURE::delegator",
+      "FEATURE::entity-engine",
+      "FEATURE::entityext",
+      "FEATURE::entitymodel",
+      "FEATURE::persistence",
+      "FEATURE::source-profile",
+      "FEATURE::webtools",
+      "OFBIZ-11593",
+      "OFBIZ-12401",
+      "OFBIZ-13456",
+      "OFBIZ-13943",
+      "OFBIZ-13952",
+      "OFBIZ-9144",
+      "OFBIZ-9184",
+      "OFBIZ-RAG-101",
+      "OFBIZ-RAG-129",
+      "OFBIZ-RAG-130",
+      "OFBIZ-RAG-177",
+      "OFBIZ-SRC-0002",
+      "OFBIZ-SRC-0022",
+      "OFBIZ-SRC-0032",
+      "OFBIZ-SRC-0037",
+      "OFBIZ-SRC-0039",
+      "OFBIZ-SRC-0046",
+      "OFBIZ-SRC-0047",
+      "OFBIZ-SRC-0056",
+      "OFBIZ-SRC-0090",
+      "OFBIZ-SRC-0099",
+      "OFBIZ-SRC-0392",
+      "ofbiz-framework"
+    ],
+    "raw_files_loaded": [],
+    "context_characters": {
+      "code": 33476,
+      "docs": 7439,
+      "raw_source": 0
+    },
+    "answer": "Based on the provided architecture documentation and code repository context, here is the definition and primary responsibility of the OFBiz entity engine:\n\n### Definition & Location\n- **Location:** The entity engine is located within the framework component (`framework/entity`) of the Apache OFBiz monorepo `[Confluence_Entity_Engine]`, `[Confluence_Source_ofbiz_framework__framework_entity]`.\n- **Underlying Mechanism:** It relies on entity XML definitions and schema configurations (such as `entitymodel.xsd`) processed by components like the delegator and `ModelEntityChecker` `[Confluence_Entity_Engine]`, `[OFBIZ-SRC-0032]`.\n\n### Primary Responsibility\n- **Delegator and Persistence Management:** The entity engine provides the `delegator` and persistence helpers used across all OFBiz applications and services `[Confluence_Entity_Engine]`.\n- **Data Operations:** Applications and services obtain this delegator to manage records and execute queries based on the underlying entity definitions `[Confluence_Entity_Engine]`."
+  }
+]

@@ -1,0 +1,762 @@
+{
+  "summary": {
+    "run_id": "20261228_181610",
+    "total_cases": 9,
+    "passed": 9,
+    "failed": 0,
+    "pass_rate_pct": 100.0,
+    "conflict_resolution_rate_pct": 100.0,
+    "avg_faithfulness": 4.89,
+    "avg_requirement_coverage": 5.0,
+    "avg_latency_sec": 8.77,
+    "deterministic_pass_rate_pct": 100.0,
+    "answer_excludes_accuracy_pct": 100.0,
+    "answer_includes_accuracy_pct": 100.0,
+    "graph_accuracy_pct": 100.0,
+    "retrieval_accuracy_pct": 100.0,
+    "routing_accuracy_pct": 100.0,
+    "sources_accuracy_pct": 100.0
+  },
+  "results": [
+    {
+      "eval_id": "OFBIZ-EVAL-001",
+      "query": "Where is the OFBiz entity engine defined and what is its primary responsibility?",
+      "latency_sec": 2.85,
+      "raw_files_loaded": [],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Framework"
+            ],
+            "actual": [
+              "Framework"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "Confluence_Entity_Engine",
+                "Confluence_Source_ofbiz_framework__framework_entity"
+              ]
+            },
+            "actual": [
+              "Confluence_Entity_Engine",
+              "Confluence_Source_ofbiz_framework__framework_entity",
+              "Confluence_Source_ofbiz__framework_entity",
+              "OFBIZ-RAG-129",
+              "Confluence_Source_ofbiz_framework__framework_entityext"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "entity",
+              "persistence"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The answer accurately identifies the location of the entity engine under framework/entity and correctly describes its primary responsibility for delegator and persistence support based on the ground truth.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-002",
+      "query": "What documentation UI does the OFBiz REST API scaffold expose?",
+      "latency_sec": 2.9,
+      "raw_files_loaded": [],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Framework"
+            ],
+            "actual": [
+              "Framework",
+              "Plugins"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "OFBIZ-RAG-111",
+                "Confluence_Source_ofbiz_framework__framework_rest_api"
+              ]
+            },
+            "actual": [
+              "OFBIZ-RAG-111",
+              "OFBIZ-RAG-151",
+              "Confluence_REST_API_Guide",
+              "Confluence_Source_ofbiz_framework__framework_rest_api",
+              "Confluence_OFBiz_Platform_Architecture"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "Swagger",
+              "ReDoc"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 4,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [
+        "OFBIZ-RAG-151",
+        "Confluence_REST_API_Guide"
+      ],
+      "missed_requirements": [],
+      "brief_reason": "The answer covers all required business rules, endpoints, and terms (Swagger, ReDoc), but includes minor hallucinated source IDs.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-003",
+      "query": "Which handler is called by the ecommerce onePageProcessOrder route?",
+      "latency_sec": 3.68,
+      "raw_files_loaded": [
+        "ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml"
+      ],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Plugins"
+            ],
+            "actual": [
+              "Applications",
+              "Plugins"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder"
+              ]
+            },
+            "actual": [
+              "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder",
+              "UI::ofbiz-plugins::/ecommerce/control/onePageProcessPayment",
+              "UI::ofbiz-plugins::/ecommerce/control/processorder",
+              "UI::ofbiz-plugins::/ecommerce/control/onePageCheckout",
+              "UI::ofbiz-plugins::/ecommerce/control/onePageCheckDenylist"
+            ]
+          },
+          "graph": {
+            "passed": true,
+            "expected": [
+              "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder",
+              "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#createOrder"
+            ],
+            "actual": [
+              "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#cartNotEmpty",
+              "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#checkOrderDenylist",
+              "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#createOrder",
+              "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#processPayment",
+              "UI::ofbiz-plugins::/ecommerce/control/onePageCheckDenylist",
+              "UI::ofbiz-plugins::/ecommerce/control/onePageCheckout",
+              "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder",
+              "UI::ofbiz-plugins::/ecommerce/control/onePageProcessPayment",
+              "UI::ofbiz-plugins::/ecommerce/control/processorder"
+            ]
+          },
+          "sources": {
+            "passed": true,
+            "expected": [
+              "ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml"
+            ],
+            "actual": [
+              "ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "onePageProcessOrder",
+              "CheckOutEvents#createOrder"
+            ],
+            "actual": {
+              "missing": []
+            }
+          },
+          "answer_excludes": {
+            "passed": true,
+            "expected": [
+              "SERVICE createOrder"
+            ],
+            "actual": {
+              "present": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The RAG answer accurately identifies the requested handler and route with all required business rules and sources.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-004",
+      "query": "What service does the project manager createUserLogin route call?",
+      "latency_sec": 30.25,
+      "raw_files_loaded": [
+        "ofbiz-framework/framework/common/servicedef/services.xml",
+        "ofbiz-framework/framework/service/servicedef/services.xml",
+        "ofbiz-plugins/projectmgr/servicedef/services.xml",
+        "ofbiz-plugins/projectmgr/webapp/projectmgr/WEB-INF/controller.xml"
+      ],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Plugins"
+            ],
+            "actual": [
+              "Applications",
+              "Plugins"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "UI::ofbiz-plugins::/projectmgr/control/createUserLogin"
+              ]
+            },
+            "actual": [
+              "UI::ofbiz-plugins::/projectmgr/control/createUserLogin",
+              "UI::ofbiz-plugins::/projectmgr/control/createnewlogin",
+              "UI::ofbiz-plugins::/projectmgr/control/createProject",
+              "UI::ofbiz-plugins::/projectmgr/control/createrequest",
+              "SERVICE projectMgrPermission"
+            ]
+          },
+          "graph": {
+            "passed": true,
+            "expected": [
+              "UI::ofbiz-plugins::/projectmgr/control/createUserLogin",
+              "SERVICE createUserLogin"
+            ],
+            "actual": [
+              "SERVICE copyProject",
+              "SERVICE createProject",
+              "SERVICE createProjectTask",
+              "SERVICE createProjectTimesheet",
+              "SERVICE createTimeEntryInTimesheet",
+              "SERVICE createUserLogin",
+              "SERVICE getProject",
+              "SERVICE getProjectIdAndNameFromTask",
+              "SERVICE getProjectPhaseList",
+              "SERVICE getProjectTask",
+              "SERVICE getProjectTaskList",
+              "SERVICE getProjectsByParties",
+              "SERVICE getTasksByParties",
+              "SERVICE permissionInterface",
+              "SERVICE projectMgrPermission",
+              "SERVICE scheduleProject",
+              "SERVICE updateProject",
+              "SERVICE updateProjectRole",
+              "SERVICE updateTaskAndRelatedInfo",
+              "SERVICE updateTaskAssigment",
+              "SERVICE updateTimeEntryByWorkEffort",
+              "UI::ofbiz-plugins::/projectmgr/control/createProject",
+              "UI::ofbiz-plugins::/projectmgr/control/createUserLogin",
+              "UI::ofbiz-plugins::/projectmgr/control/createnewlogin",
+              "UI::ofbiz-plugins::/projectmgr/control/createrequest"
+            ]
+          },
+          "sources": {
+            "passed": true,
+            "expected": [
+              "ofbiz-plugins/projectmgr/webapp/projectmgr/WEB-INF/controller.xml",
+              "ofbiz-framework/framework/common/servicedef/services.xml"
+            ],
+            "actual": [
+              "ofbiz-framework/framework/common/servicedef/services.xml",
+              "ofbiz-framework/framework/service/servicedef/services.xml",
+              "ofbiz-plugins/projectmgr/servicedef/services.xml",
+              "ofbiz-plugins/projectmgr/webapp/projectmgr/WEB-INF/controller.xml"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "createUserLogin",
+              "LoginServices#createUserLogin"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The AI accurately identified the route, service, and correct source files without any hallucinations or stale facts.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-005",
+      "query": "Which service and handler are used by the order manager massApproveOrders route?",
+      "latency_sec": 3.79,
+      "raw_files_loaded": [
+        "ofbiz/applications/order/webapp/ordermgr/WEB-INF/controller.xml",
+        "ofbiz-applications/order/servicedef/services.xml",
+        "ofbiz-applications/order/webapp/ordermgr/WEB-INF/controller.xml"
+      ],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Applications"
+            ],
+            "actual": [
+              "Applications"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+                "SERVICE massChangeOrderApproved"
+              ]
+            },
+            "actual": [
+              "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+              "UI::ofbiz::/ordermgr/control/massApproveOrders",
+              "SERVICE massChangeOrderApproved",
+              "UI::ofbiz-applications::/ordermgr/control/massProcessOrders"
+            ]
+          },
+          "graph": {
+            "passed": true,
+            "expected": [
+              "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+              "SERVICE massChangeOrderApproved"
+            ],
+            "actual": [
+              "SERVICE massChangeOrderApproved",
+              "SERVICE massOrderChangeInterface",
+              "SERVICE massProcessOrders",
+              "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+              "UI::ofbiz-applications::/ordermgr/control/massProcessOrders",
+              "UI::ofbiz::/ordermgr/control/massApproveOrders"
+            ]
+          },
+          "sources": {
+            "passed": true,
+            "expected": [
+              "ofbiz-applications/order/webapp/ordermgr/WEB-INF/controller.xml",
+              "ofbiz-applications/order/servicedef/services.xml"
+            ],
+            "actual": [
+              "ofbiz/applications/order/webapp/ordermgr/WEB-INF/controller.xml",
+              "ofbiz-applications/order/servicedef/services.xml",
+              "ofbiz-applications/order/webapp/ordermgr/WEB-INF/controller.xml"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "massChangeOrderApproved",
+              "OrderServices#massChangeApproved"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The AI response correctly identifies the service, handler, routes, and source files matching the golden ground truth.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-006",
+      "query": "What service is invoked by the webtools ping route and what input field does the route accept?",
+      "latency_sec": 2.97,
+      "raw_files_loaded": [
+        "ofbiz/framework/webtools/webapp/webtools/WEB-INF/controller.xml",
+        "ofbiz-framework/framework/common/servicedef/services_test.xml",
+        "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml"
+      ],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Framework"
+            ],
+            "actual": [
+              "Framework"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "UI::ofbiz-framework::/webtools/control/ping",
+                "SERVICE ping"
+              ]
+            },
+            "actual": [
+              "UI::ofbiz-framework::/webtools/control/ping",
+              "UI::ofbiz::/webtools/control/ping",
+              "UI::ofbiz-framework::/webtools/control/main",
+              "UI::ofbiz::/webtools/control/main",
+              "UI::ofbiz-framework::/webtools/control/view"
+            ]
+          },
+          "graph": {
+            "passed": true,
+            "expected": [
+              "UI::ofbiz-framework::/webtools/control/ping",
+              "SERVICE ping"
+            ],
+            "actual": [
+              "SERVICE ping",
+              "UI::ofbiz-framework::/webtools/control/main",
+              "UI::ofbiz-framework::/webtools/control/ping",
+              "UI::ofbiz-framework::/webtools/control/view",
+              "UI::ofbiz::/webtools/control/main",
+              "UI::ofbiz::/webtools/control/ping"
+            ]
+          },
+          "sources": {
+            "passed": true,
+            "expected": [
+              "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml",
+              "ofbiz-framework/framework/common/servicedef/services_test.xml"
+            ],
+            "actual": [
+              "ofbiz/framework/webtools/webapp/webtools/WEB-INF/controller.xml",
+              "ofbiz-framework/framework/common/servicedef/services_test.xml",
+              "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "ping",
+              "message"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The RAG answer accurately identifies the ping service and the message input field using the correct expected sources and routes.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-007",
+      "query": "Where is resetScheduledJob defined, what handler implements it, and what permission does it require?",
+      "latency_sec": 23.22,
+      "raw_files_loaded": [
+        "ofbiz-framework/framework/service/servicedef/services.xml",
+        "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml"
+      ],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Framework"
+            ],
+            "actual": [
+              "Framework"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "SERVICE resetScheduledJob"
+              ]
+            },
+            "actual": [
+              "SERVICE resetScheduledJob",
+              "SERVICE cancelScheduledJob",
+              "SERVICE cancelJobRetries"
+            ]
+          },
+          "graph": {
+            "passed": true,
+            "expected": [
+              "SERVICE resetScheduledJob"
+            ],
+            "actual": [
+              "SERVICE cancelJobRetries",
+              "SERVICE cancelScheduledJob",
+              "SERVICE resetScheduledJob",
+              "UI::ofbiz-framework::/webtools/control/cancelJob",
+              "UI::ofbiz-framework::/webtools/control/resetJob"
+            ]
+          },
+          "sources": {
+            "passed": true,
+            "expected": [
+              "ofbiz-framework/framework/service/servicedef/services.xml"
+            ],
+            "actual": [
+              "ofbiz-framework/framework/service/servicedef/services.xml",
+              "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "JobServices#resetJob",
+              "SERVICE_INVOKE_ANY"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The RAG answer accurately provides the definition file, Java handler, and required permission matching all golden ground truth criteria.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-008",
+      "query": "What permission service is called when the example plugin creates an ExampleItem?",
+      "latency_sec": 4.46,
+      "raw_files_loaded": [
+        "ofbiz-plugins/example/servicedef/services.xml",
+        "ofbiz-plugins/example/webapp/example/WEB-INF/controller.xml"
+      ],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Plugins"
+            ],
+            "actual": [
+              "Plugins"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "SERVICE createExampleItem"
+              ]
+            },
+            "actual": [
+              "SERVICE createExampleItem",
+              "SERVICE createExample",
+              "SERVICE createExampleFeature",
+              "SERVICE updateExampleItem",
+              "SERVICE deleteExampleItem"
+            ]
+          },
+          "graph": {
+            "passed": true,
+            "expected": [
+              "SERVICE createExampleItem",
+              "SERVICE exampleGenericPermission"
+            ],
+            "actual": [
+              "SERVICE createExample",
+              "SERVICE createExampleFeature",
+              "SERVICE createExampleItem",
+              "SERVICE createExampleStatus",
+              "SERVICE deleteExampleItem",
+              "SERVICE exampleGenericPermission",
+              "SERVICE updateExampleItem",
+              "UI::ofbiz-plugins::/example/control/createExample",
+              "UI::ofbiz-plugins::/example/control/createExampleAjax",
+              "UI::ofbiz-plugins::/example/control/createExampleFeature",
+              "UI::ofbiz-plugins::/example/control/createExampleItem",
+              "UI::ofbiz-plugins::/example/control/deleteExampleItem",
+              "UI::ofbiz-plugins::/example/control/updateExampleItem"
+            ]
+          },
+          "sources": {
+            "passed": true,
+            "expected": [
+              "ofbiz-plugins/example/servicedef/services.xml"
+            ],
+            "actual": [
+              "ofbiz-plugins/example/servicedef/services.xml",
+              "ofbiz-plugins/example/webapp/example/WEB-INF/controller.xml"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "createExampleItem",
+              "exampleGenericPermission"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The RAG answer accurately identifies the permission service, route, and business rules from the golden ground truth.",
+      "verdict": "PASS"
+    },
+    {
+      "eval_id": "OFBIZ-EVAL-009",
+      "query": "Which static OFBiz website page describes inventory management?",
+      "latency_sec": 4.81,
+      "raw_files_loaded": [
+        "ofbiz-site/inventory-management.html"
+      ],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Cross_Component"
+            ],
+            "actual": [
+              "Applications",
+              "Framework",
+              "Cross_Component"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "UI::ofbiz-site::/inventory-management.html"
+              ]
+            },
+            "actual": [
+              "UI::ofbiz-site::/inventory-management.html",
+              "Confluence_Source_ofbiz_site__inventory_management_html",
+              "Confluence_Source_ofbiz_site__order_management_html",
+              "OFBIZ-SRC-0294",
+              "ofbiz-site"
+            ]
+          },
+          "graph": {
+            "passed": true,
+            "expected": [
+              "UI::ofbiz-site::/inventory-management.html"
+            ],
+            "actual": [
+              "#41",
+              "#57",
+              "#64",
+              "#67",
+              "Confluence_Source_ofbiz_site__inventory_management_html",
+              "Confluence_Source_ofbiz_site__manufacturing_html",
+              "Confluence_Source_ofbiz_site__order_management_html",
+              "FEATURE::buyer-questions",
+              "FEATURE::documentation",
+              "FEATURE::inventory-management",
+              "FEATURE::module-pages",
+              "FEATURE::order-management",
+              "FEATURE::repository-inventory",
+              "FEATURE::website",
+              "OFBIZ-13906",
+              "OFBIZ-SRC-0290",
+              "OFBIZ-SRC-0291",
+              "OFBIZ-SRC-0294",
+              "OFBIZ-SRC-0295",
+              "OFBIZ-SRC-0299",
+              "UI::ofbiz-site::/inventory-management.html",
+              "ofbiz-site",
+              "ofbiz-site#59"
+            ]
+          },
+          "sources": {
+            "passed": true,
+            "expected": [
+              "ofbiz-site/inventory-management.html"
+            ],
+            "actual": [
+              "ofbiz-site/inventory-management.html"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "inventory-management.html"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The answer accurately identifies the requested static page, file path, and repository without any hallucinations or missed requirements.",
+      "verdict": "PASS"
+    }
+  ]
+}

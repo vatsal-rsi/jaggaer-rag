@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "run_id": "20261228_182709",
+    "total_cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "pass_rate_pct": 100.0,
+    "conflict_resolution_rate_pct": 100.0,
+    "avg_faithfulness": 5.0,
+    "avg_requirement_coverage": 5.0,
+    "avg_latency_sec": 3.57,
+    "deterministic_pass_rate_pct": 100.0,
+    "answer_includes_accuracy_pct": 100.0,
+    "retrieval_accuracy_pct": 100.0,
+    "routing_accuracy_pct": 100.0
+  },
+  "results": [
+    {
+      "eval_id": "OFBIZ-EVAL-001",
+      "query": "Where is the OFBiz entity engine defined and what is its primary responsibility?",
+      "latency_sec": 3.57,
+      "raw_files_loaded": [],
+      "deterministic": {
+        "passed": true,
+        "checks": {
+          "routing": {
+            "passed": true,
+            "expected": [
+              "Framework"
+            ],
+            "actual": [
+              "Framework"
+            ]
+          },
+          "retrieval": {
+            "passed": true,
+            "expected": {
+              "any_of": [
+                "Confluence_Entity_Engine",
+                "Confluence_Source_ofbiz_framework__framework_entity"
+              ]
+            },
+            "actual": [
+              "Confluence_Entity_Engine",
+              "Confluence_Source_ofbiz_framework__framework_entity",
+              "Confluence_Source_ofbiz__framework_entity",
+              "Confluence_Source_ofbiz_framework__framework_entityext",
+              "ofbiz-framework"
+            ]
+          },
+          "answer_includes": {
+            "passed": true,
+            "expected": [
+              "entity",
+              "persistence"
+            ],
+            "actual": {
+              "missing": []
+            }
+          }
+        }
+      },
+      "llm_verdict": "PASS",
+      "route_and_code_faithfulness": 5,
+      "conflict_resolution_pass": true,
+      "requirement_coverage_score": 5,
+      "hallucinated_items": [],
+      "missed_requirements": [],
+      "brief_reason": "The AI response accurately identifies the location under framework/entity and correctly details the primary responsibility regarding delegator and persistence support.",
+      "verdict": "PASS"
+    }
+  ]
+}

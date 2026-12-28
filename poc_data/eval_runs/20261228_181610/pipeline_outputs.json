@@ -1,0 +1,446 @@
+[
+  {
+    "eval_id": "OFBIZ-EVAL-001",
+    "query": "Where is the OFBiz entity engine defined and what is its primary responsibility?",
+    "latency_sec": 2.85,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Framework"
+      ],
+      "search_query": "Where is the OFBiz entity engine defined and what is its primary responsibility?\nTechnical search terms: Entity Engine definition architecture EntityConfigXML file ModelEntity GenericDelegator"
+    },
+    "seed_source_ids": [
+      "Confluence_Entity_Engine",
+      "Confluence_Source_ofbiz_framework__framework_entity",
+      "Confluence_Source_ofbiz__framework_entity",
+      "OFBIZ-RAG-129",
+      "Confluence_Source_ofbiz_framework__framework_entityext"
+    ],
+    "graph_nodes_visited": [
+      "#1285",
+      "#2732",
+      "#2913",
+      "#2935",
+      "Confluence_Entity_Engine",
+      "Confluence_Source_ofbiz__framework_entity",
+      "Confluence_Source_ofbiz_framework__framework_entity",
+      "Confluence_Source_ofbiz_framework__framework_entityext",
+      "FEATURE::CRUD",
+      "FEATURE::Delegator",
+      "FEATURE::GenericValue",
+      "FEATURE::architecture",
+      "FEATURE::database",
+      "FEATURE::delegator",
+      "FEATURE::entity-engine",
+      "FEATURE::entityext",
+      "FEATURE::entitymodel",
+      "FEATURE::persistence",
+      "FEATURE::source-profile",
+      "FEATURE::webtools",
+      "OFBIZ-11593",
+      "OFBIZ-12401",
+      "OFBIZ-13456",
+      "OFBIZ-13943",
+      "OFBIZ-13952",
+      "OFBIZ-9144",
+      "OFBIZ-9184",
+      "OFBIZ-RAG-101",
+      "OFBIZ-RAG-129",
+      "OFBIZ-RAG-130",
+      "OFBIZ-RAG-177",
+      "OFBIZ-SRC-0022",
+      "OFBIZ-SRC-0032",
+      "OFBIZ-SRC-0037",
+      "OFBIZ-SRC-0046",
+      "OFBIZ-SRC-0047",
+      "OFBIZ-SRC-0090",
+      "OFBIZ-SRC-0099",
+      "OFBIZ-SRC-0392",
+      "ofbiz-framework#42129"
+    ],
+    "raw_files_loaded": [],
+    "context_characters": {
+      "code": 0,
+      "docs": 7053,
+      "raw_source": 0
+    },
+    "answer": "Based on the provided documentation and architecture context, here are the details regarding the Apache OFBiz entity engine:\n\n### Location\n- **Framework Component:** The entity engine is located in the framework component of the monorepo, specifically under `framework/entity` [Confluence_Entity_Engine | Architecture, Confluence_Source_ofbiz_framework__framework_entity | Architecture].\n\n### Primary Responsibility\n- **Delegator and Persistence Management:** The entity engine provides the delegator and persistence helpers used across all applications in Apache OFBiz [Confluence_Entity_Engine | Architecture].\n- **Record Management and Queries:** Applications and services obtain this delegator to manage records and execute queries based on entity XML definitions [Confluence_Entity_Engine | Architecture].\n- **Entity Definition Loading:** It is responsible for the initialization and processing of entity definitions within the framework [OFBIZ-RAG-130 | Feature_Spec]."
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-002",
+    "query": "What documentation UI does the OFBiz REST API scaffold expose?",
+    "latency_sec": 2.9,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Framework",
+        "Plugins"
+      ],
+      "search_query": "What documentation UI does the OFBiz REST API scaffold expose?\nTechnical search terms: REST API swagger openapi documentation UI scaffold"
+    },
+    "seed_source_ids": [
+      "OFBIZ-RAG-111",
+      "OFBIZ-RAG-151",
+      "Confluence_REST_API_Guide",
+      "Confluence_Source_ofbiz_framework__framework_rest_api",
+      "Confluence_OFBiz_Platform_Architecture"
+    ],
+    "graph_nodes_visited": [
+      "#2935",
+      "Confluence_OFBiz_Platform_Architecture",
+      "Confluence_REST_API_Guide",
+      "Confluence_Security_Compliance",
+      "Confluence_Source_ofbiz_framework__framework_rest_api",
+      "FEATURE::OpenAPI",
+      "FEATURE::REST",
+      "FEATURE::REST_API",
+      "FEATURE::ReDoc",
+      "FEATURE::Swagger",
+      "FEATURE::architecture",
+      "FEATURE::auth",
+      "FEATURE::docker",
+      "FEATURE::entity-engine",
+      "FEATURE::jwt",
+      "FEATURE::platform-engineering",
+      "FEATURE::redoc",
+      "FEATURE::rest-api",
+      "FEATURE::security",
+      "FEATURE::source-profile",
+      "FEATURE::swagger",
+      "FEATURE::swagger-ui",
+      "OFBIZ-11594",
+      "OFBIZ-13456",
+      "OFBIZ-13952",
+      "OFBIZ-RAG-111",
+      "OFBIZ-RAG-151",
+      "OFBIZ-RAG-152",
+      "OFBIZ-RAG-301",
+      "OFBIZ-SRC-0002",
+      "OFBIZ-SRC-0013",
+      "OFBIZ-SRC-0025",
+      "OFBIZ-SRC-0043",
+      "OFBIZ-SRC-0055",
+      "OFBIZ-SRC-0072",
+      "OFBIZ-SRC-0083",
+      "OFBIZ-SRC-0088",
+      "framework/rest-api/webapp/docs",
+      "ofbiz-framework#4215",
+      "ofbiz-framework#42151"
+    ],
+    "raw_files_loaded": [],
+    "context_characters": {
+      "code": 0,
+      "docs": 6133,
+      "raw_source": 0
+    },
+    "answer": "Based on the provided documentation and architecture context, the Apache OFBiz REST API scaffold exposes two main documentation UIs under the `framework/rest-api` component for OpenAPI exploration [OFBIZ-RAG-111, Confluence_REST_API_Guide]:\n\n1. **Swagger UI**: Located under the framework component to provide an interactive OpenAPI exploration interface [OFBIZ-RAG-151].\n2. **ReDoc**: Integrated alongside Swagger to serve alternative API documentation [OFBIZ-RAG-111].\n\nThese documentation UIs are accessible via the endpoint [OFBIZ-RAG-111]:\n- `framework/rest-api/webapp/docs`"
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-003",
+    "query": "Which handler is called by the ecommerce onePageProcessOrder route?",
+    "latency_sec": 3.68,
+    "routing": {
+      "intent": "UI_FLOW",
+      "target_sub_projects": [
+        "Applications",
+        "Plugins"
+      ],
+      "search_query": "Which handler is called by the ecommerce onePageProcessOrder route?\nTechnical search terms: onePageProcessOrder controller request handler ecommerce"
+    },
+    "seed_source_ids": [
+      "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder",
+      "UI::ofbiz-plugins::/ecommerce/control/onePageProcessPayment",
+      "UI::ofbiz-plugins::/ecommerce/control/processorder",
+      "UI::ofbiz-plugins::/ecommerce/control/onePageCheckout",
+      "UI::ofbiz-plugins::/ecommerce/control/onePageCheckDenylist"
+    ],
+    "graph_nodes_visited": [
+      "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#cartNotEmpty",
+      "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#checkOrderDenylist",
+      "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#createOrder",
+      "JAVA org.apache.ofbiz.order.shoppingcart.CheckOutEvents#processPayment",
+      "UI::ofbiz-plugins::/ecommerce/control/onePageCheckDenylist",
+      "UI::ofbiz-plugins::/ecommerce/control/onePageCheckout",
+      "UI::ofbiz-plugins::/ecommerce/control/onePageProcessOrder",
+      "UI::ofbiz-plugins::/ecommerce/control/onePageProcessPayment",
+      "UI::ofbiz-plugins::/ecommerce/control/processorder"
+    ],
+    "raw_files_loaded": [
+      "ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml"
+    ],
+    "context_characters": {
+      "code": 5075,
+      "docs": 0,
+      "raw_source": 446
+    },
+    "answer": "Based on the live code context, the `onePageProcessOrder` request map in the ecommerce plugin controller calls the following Java event handler:\n\n* **Java Class & Method:** `org.apache.ofbiz.order.shoppingcart.CheckOutEvents#createOrder`\n* **Event Type:** `java` [ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml]\n\n### Request Map Details:\n* **Route:** `/ecommerce/control/onePageProcessOrder` [ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml]\n* **Security:** `https=\"true\"`, `auth=\"false\"` [ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml]\n* **Responses:** \n  * `sales_order` -> redirects to request `onePageCheckDenylist` [ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml]\n  * `work_order` -> redirects to request `onePageCheckDenylist` [ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml]\n  * `error` -> views `OnePageCheckout` [ofbiz-plugins/ecommerce/webapp/ecommerce/WEB-INF/controller.xml]"
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-004",
+    "query": "What service does the project manager createUserLogin route call?",
+    "latency_sec": 30.25,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Applications",
+        "Plugins"
+      ],
+      "search_query": "What service does the project manager createUserLogin route call?\nTechnical search terms: project manager createUserLogin request-map service"
+    },
+    "seed_source_ids": [
+      "UI::ofbiz-plugins::/projectmgr/control/createUserLogin",
+      "UI::ofbiz-plugins::/projectmgr/control/createnewlogin",
+      "UI::ofbiz-plugins::/projectmgr/control/createProject",
+      "UI::ofbiz-plugins::/projectmgr/control/createrequest",
+      "SERVICE projectMgrPermission"
+    ],
+    "graph_nodes_visited": [
+      "SERVICE copyProject",
+      "SERVICE createProject",
+      "SERVICE createProjectTask",
+      "SERVICE createProjectTimesheet",
+      "SERVICE createTimeEntryInTimesheet",
+      "SERVICE createUserLogin",
+      "SERVICE getProject",
+      "SERVICE getProjectIdAndNameFromTask",
+      "SERVICE getProjectPhaseList",
+      "SERVICE getProjectTask",
+      "SERVICE getProjectTaskList",
+      "SERVICE getProjectsByParties",
+      "SERVICE getTasksByParties",
+      "SERVICE permissionInterface",
+      "SERVICE projectMgrPermission",
+      "SERVICE scheduleProject",
+      "SERVICE updateProject",
+      "SERVICE updateProjectRole",
+      "SERVICE updateTaskAndRelatedInfo",
+      "SERVICE updateTaskAssigment",
+      "SERVICE updateTimeEntryByWorkEffort",
+      "UI::ofbiz-plugins::/projectmgr/control/createProject",
+      "UI::ofbiz-plugins::/projectmgr/control/createUserLogin",
+      "UI::ofbiz-plugins::/projectmgr/control/createnewlogin",
+      "UI::ofbiz-plugins::/projectmgr/control/createrequest"
+    ],
+    "raw_files_loaded": [
+      "ofbiz-framework/framework/common/servicedef/services.xml",
+      "ofbiz-framework/framework/service/servicedef/services.xml",
+      "ofbiz-plugins/projectmgr/servicedef/services.xml",
+      "ofbiz-plugins/projectmgr/webapp/projectmgr/WEB-INF/controller.xml"
+    ],
+    "context_characters": {
+      "code": 18500,
+      "docs": 0,
+      "raw_source": 3532
+    },
+    "answer": "Based on the provided live code context, the `/projectmgr/control/createUserLogin` UI route calls the **`createUserLogin`** service [`ofbiz-plugins/projectmgr/webapp/projectmgr/WEB-INF/controller.xml`]. \n\nHere are the details of the service called:\n- **Service Name:** `createUserLogin`\n- **Service Engine:** `java` [ofbiz-framework/framework/common/servicedef/services.xml]\n- **Location/Handler:** `org.apache.ofbiz.common.login.LoginServices#createUserLogin` [ofbiz-framework/framework/common/servicedef/services.xml]\n- **Attributes Required:** `userLoginId`, `currentPassword`, and `currentPasswordVerify` [ofbiz-framework/framework/common/servicedef/services.xml]"
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-005",
+    "query": "Which service and handler are used by the order manager massApproveOrders route?",
+    "latency_sec": 3.79,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Applications"
+      ],
+      "search_query": "Which service and handler are used by the order manager massApproveOrders route?\nTechnical search terms: massApproveOrders controller service handler order"
+    },
+    "seed_source_ids": [
+      "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+      "UI::ofbiz::/ordermgr/control/massApproveOrders",
+      "SERVICE massChangeOrderApproved",
+      "UI::ofbiz-applications::/ordermgr/control/massProcessOrders"
+    ],
+    "graph_nodes_visited": [
+      "SERVICE massChangeOrderApproved",
+      "SERVICE massOrderChangeInterface",
+      "SERVICE massProcessOrders",
+      "UI::ofbiz-applications::/ordermgr/control/massApproveOrders",
+      "UI::ofbiz-applications::/ordermgr/control/massProcessOrders",
+      "UI::ofbiz::/ordermgr/control/massApproveOrders"
+    ],
+    "raw_files_loaded": [
+      "ofbiz/applications/order/webapp/ordermgr/WEB-INF/controller.xml",
+      "ofbiz-applications/order/servicedef/services.xml",
+      "ofbiz-applications/order/webapp/ordermgr/WEB-INF/controller.xml"
+    ],
+    "context_characters": {
+      "code": 5072,
+      "docs": 0,
+      "raw_source": 890
+    },
+    "answer": "Based on the live code context, here are the service and handler details used by the order manager `massApproveOrders` route:\n\n- **Service:** `massChangeOrderApproved`\n- **Service Engine/Handler:** `org.apache.ofbiz.order.order.OrderServices#massChangeApproved` (implemented using the `java` engine with `auth=\"true\"`)\n\n### Citations\n- Controller mapping: `[ofbiz-applications/order/webapp/ordermgr/WEB-INF/controller.xml]` / `[ofbiz/applications/order/webapp/ordermgr/WEB-INF/controller.xml]`\n- Service definition: `[ofbiz-applications/order/servicedef/services.xml]`"
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-006",
+    "query": "What service is invoked by the webtools ping route and what input field does the route accept?",
+    "latency_sec": 2.97,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Framework"
+      ],
+      "search_query": "What service is invoked by the webtools ping route and what input field does the route accept?\nTechnical search terms: webtools ping service controller request"
+    },
+    "seed_source_ids": [
+      "UI::ofbiz-framework::/webtools/control/ping",
+      "UI::ofbiz::/webtools/control/ping",
+      "UI::ofbiz-framework::/webtools/control/main",
+      "UI::ofbiz::/webtools/control/main",
+      "UI::ofbiz-framework::/webtools/control/view"
+    ],
+    "graph_nodes_visited": [
+      "SERVICE ping",
+      "UI::ofbiz-framework::/webtools/control/main",
+      "UI::ofbiz-framework::/webtools/control/ping",
+      "UI::ofbiz-framework::/webtools/control/view",
+      "UI::ofbiz::/webtools/control/main",
+      "UI::ofbiz::/webtools/control/ping"
+    ],
+    "raw_files_loaded": [
+      "ofbiz/framework/webtools/webapp/webtools/WEB-INF/controller.xml",
+      "ofbiz-framework/framework/common/servicedef/services_test.xml",
+      "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml"
+    ],
+    "context_characters": {
+      "code": 4397,
+      "docs": 0,
+      "raw_source": 763
+    },
+    "answer": "Based on the Live Code Context provided from the Apache OFBiz framework, here are the details for the webtools `ping` route:\n\n### Service Invoked\n- **Service Name:** `ping`\n- **Service Engine Location:** `org.apache.ofbiz.common.CommonServices#ping` (defined in `framework/common/servicedef/services_test.xml`) [ofbiz-framework/framework/common/servicedef/services_test.xml]\n\n### Input Field Accepted\n- **Form Field / Attribute:** `message` (defined as an INOUT optional String attribute in the `ping` service definition and accepted by the controller request-map) [ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml, ofbiz-framework/framework/common/servicedef/services_test.xml]"
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-007",
+    "query": "Where is resetScheduledJob defined, what handler implements it, and what permission does it require?",
+    "latency_sec": 23.22,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Framework"
+      ],
+      "search_query": "Where is resetScheduledJob defined, what handler implements it, and what permission does it require?\nTechnical search terms: resetScheduledJob service definition handler implementation permission"
+    },
+    "seed_source_ids": [
+      "SERVICE resetScheduledJob",
+      "SERVICE cancelScheduledJob",
+      "SERVICE cancelJobRetries"
+    ],
+    "graph_nodes_visited": [
+      "SERVICE cancelJobRetries",
+      "SERVICE cancelScheduledJob",
+      "SERVICE resetScheduledJob",
+      "UI::ofbiz-framework::/webtools/control/cancelJob",
+      "UI::ofbiz-framework::/webtools/control/resetJob"
+    ],
+    "raw_files_loaded": [
+      "ofbiz-framework/framework/service/servicedef/services.xml",
+      "ofbiz-framework/framework/webtools/webapp/webtools/WEB-INF/controller.xml"
+    ],
+    "context_characters": {
+      "code": 5043,
+      "docs": 0,
+      "raw_source": 743
+    },
+    "answer": "Based on the provided Live Code Context, here are the details for the `resetScheduledJob` service:\n\n- **Definition File:** `framework/service/servicedef/services.xml` [ofbiz-framework/framework/service/servicedef/services.xml]\n- **Java Handler:** `org.apache.ofbiz.service.job.JobServices#resetJob` [ofbiz-framework/framework/service/servicedef/services.xml]\n- **Required Permission:** `SERVICE_INVOKE_ANY` (with authentication required) [ofbiz-framework/framework/service/servicedef/services.xml]"
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-008",
+    "query": "What permission service is called when the example plugin creates an ExampleItem?",
+    "latency_sec": 4.46,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Plugins"
+      ],
+      "search_query": "What permission service is called when the example plugin creates an ExampleItem?\nTechnical search terms: example plugin createExampleItem permission service"
+    },
+    "seed_source_ids": [
+      "SERVICE createExampleItem",
+      "SERVICE createExample",
+      "SERVICE createExampleFeature",
+      "SERVICE updateExampleItem",
+      "SERVICE deleteExampleItem"
+    ],
+    "graph_nodes_visited": [
+      "SERVICE createExample",
+      "SERVICE createExampleFeature",
+      "SERVICE createExampleItem",
+      "SERVICE createExampleStatus",
+      "SERVICE deleteExampleItem",
+      "SERVICE exampleGenericPermission",
+      "SERVICE updateExampleItem",
+      "UI::ofbiz-plugins::/example/control/createExample",
+      "UI::ofbiz-plugins::/example/control/createExampleAjax",
+      "UI::ofbiz-plugins::/example/control/createExampleFeature",
+      "UI::ofbiz-plugins::/example/control/createExampleItem",
+      "UI::ofbiz-plugins::/example/control/deleteExampleItem",
+      "UI::ofbiz-plugins::/example/control/updateExampleItem"
+    ],
+    "raw_files_loaded": [
+      "ofbiz-plugins/example/servicedef/services.xml",
+      "ofbiz-plugins/example/webapp/example/WEB-INF/controller.xml"
+    ],
+    "context_characters": {
+      "code": 8659,
+      "docs": 0,
+      "raw_source": 988
+    },
+    "answer": "Based on the Live Code Context provided, when the example plugin creates an `ExampleItem` via the `createExampleItem` service, it calls the **`exampleGenericPermission`** permission service [ofbiz-plugins/example/servicedef/services.xml]. \n\n### Details:\n- **Service Name:** `createExampleItem` [ofbiz-plugins/example/servicedef/services.xml]\n- **Permission Service Called:** `exampleGenericPermission` (with `main-action=\"CREATE\"`) [ofbiz-plugins/example/servicedef/services.xml]\n- **Service Engine:** `entity-auto` [ofbiz-plugins/example/servicedef/services.xml]"
+  },
+  {
+    "eval_id": "OFBIZ-EVAL-009",
+    "query": "Which static OFBiz website page describes inventory management?",
+    "latency_sec": 4.81,
+    "routing": {
+      "intent": "CODE_EXPLANATION",
+      "target_sub_projects": [
+        "Applications",
+        "Framework",
+        "Cross_Component"
+      ],
+      "search_query": "Which static OFBiz website page describes inventory management?\nTechnical search terms: inventory management static page screen decorator"
+    },
+    "seed_source_ids": [
+      "UI::ofbiz-site::/inventory-management.html",
+      "Confluence_Source_ofbiz_site__inventory_management_html",
+      "Confluence_Source_ofbiz_site__order_management_html",
+      "OFBIZ-SRC-0294",
+      "ofbiz-site"
+    ],
+    "graph_nodes_visited": [
+      "#41",
+      "#57",
+      "#64",
+      "#67",
+      "Confluence_Source_ofbiz_site__inventory_management_html",
+      "Confluence_Source_ofbiz_site__manufacturing_html",
+      "Confluence_Source_ofbiz_site__order_management_html",
+      "FEATURE::buyer-questions",
+      "FEATURE::documentation",
+      "FEATURE::inventory-management",
+      "FEATURE::module-pages",
+      "FEATURE::order-management",
+      "FEATURE::repository-inventory",
+      "FEATURE::website",
+      "OFBIZ-13906",
+      "OFBIZ-SRC-0290",
+      "OFBIZ-SRC-0291",
+      "OFBIZ-SRC-0294",
+      "OFBIZ-SRC-0295",
+      "OFBIZ-SRC-0299",
+      "UI::ofbiz-site::/inventory-management.html",
+      "ofbiz-site",
+      "ofbiz-site#59"
+    ],
+    "raw_files_loaded": [
+      "ofbiz-site/inventory-management.html"
+    ],
+    "context_characters": {
+      "code": 17428,
+      "docs": 3640,
+      "raw_source": 12000
+    },
+    "answer": "Based on the provided Live Code Context and Documentation, the static Apache OFBiz website page that describes inventory management is:\n\n* **File Path / Route:** `/inventory-management.html` [ofbiz-site/inventory-management.html]\n* **Repository / Component:** `ofbiz-site` (Inventory Management component / Cross_Component) [Confluence_Source_ofbiz_site__inventory_management_html]"
+  }
+]

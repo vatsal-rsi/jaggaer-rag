@@ -34,7 +34,7 @@ Requires `GEMINI_API_KEY` in `.env` (see `.env.example`).
 ```bash
 pip install -r requirements.txt
 
-# 1) Sample OFBiz sources → structured code index (Gemini)
+# 1) Parse OFBiz controller/service XML → structured code index (local)
 python ingest_code.py
 
 # 2) Classify docs + Jira → poc_data/hygiene/kept.json
@@ -61,4 +61,9 @@ files and defaults to 600 routes and 600 services per repository. Adjust
 
 ## Golden evaluation
 
-Starter set: [poc_data/golden_eval.json](./poc_data/golden_eval.json). Expand with OFBiz-specific queries as you add Jira/docs.
+The source-grounded cases in
+[poc_data/golden_eval.json](./poc_data/golden_eval.json) test routing, Chroma
+retrieval, graph traversal, loaded source files, required answer terms, and
+LLM-judged faithfulness/coverage. Run the full set with `python evaluate.py`,
+or use `--limit N` and `--top-k N` for a smaller diagnostic run. Evaluation
+reports are saved under `poc_data/eval_runs/<timestamp>/`.

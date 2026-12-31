@@ -29,7 +29,15 @@ CRM sample repos (`crm-web-ui`, `crm-deals-api`, `crm-billing-service`) and CRM-
 
 ## Pipeline (run in order)
 
-Requires `GEMINI_API_KEY` in `.env` (see `.env.example`).
+Requires `GEMINI_API_KEY` in `.env` (see `.env.example`) for document
+classification, query routing, and answer synthesis. Embeddings are generated
+locally with [Ollama](https://ollama.com) instead of Gemini — start it and pull
+the model first:
+
+```bash
+ollama serve
+ollama pull qwen3-embedding:4b
+```
 
 ```bash
 pip install -r requirements.txt
@@ -44,7 +52,9 @@ python ingest.py
 python build_graph.py
 
 # 4) Vector store (new collection: ofbiz_knowledge_base)
-python build_chroma.py
+# WARNING: if the collection was built with Gemini embeddings, a one-time
+# --reset is required because Ollama vectors have different dimensions.
+python build_chroma.py --reset
 
 # 5) Ask questions / run golden eval
 python pipeline.py

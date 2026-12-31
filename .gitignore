@@ -1,5 +1,24 @@
+# Secrets and local environments
 .env
 .venv/
+
+# Python caches and tooling
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS and editor files
 .DS_Store
+.vscode/
+.idea/
+
+# Generated RAG artifacts
+poc_data/chroma_db/
+poc_data/chroma_db_pre_restore_*/
+poc_data/eval_runs/
+poc_data/generated_test_cases/
+poc_data/repos/

@@ -10,6 +10,8 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 
+from ollama_embeddings import OLLAMA_EMBED_MODEL, embed_texts
+
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
@@ -59,7 +61,7 @@ SUB_PROJECT_HINTS = {
 
 ROUTER_MODEL = "gemini-3.5-flash-lite"
 SYNTHESIS_MODEL = "gemini-3.5-flash-lite"
-EMBED_MODEL = "gemini-embedding-001"
+EMBED_MODEL = OLLAMA_EMBED_MODEL
 
 api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 if not api_key:
@@ -73,6 +75,17 @@ client = genai.Client(
 G = nx.node_link_graph(json.loads(GRAPH_FILE.read_text(encoding="utf-8")))
 chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
 collection = chroma_client.get_collection(name=COLLECTION_NAME)
+collection_metadata = collection.metadata or {}
+if (
+    collection_metadata.get("embedding_provider") != "ollama"
+    or collection_metadata.get("embedding_model") != EMBED_MODEL
+):
+    raise SystemExit(
+        f"Chroma collection '{COLLECTION_NAME}' was embedded with a different or "
+        f"unknown embedding model (metadata: {collection_metadata}), so local Ollama "
+        f"'{EMBED_MODEL}' query vectors cannot be compared against it. Rebuild with "
+        "`python build_chroma.py --reset`."
+    )
 
 ROUTER_PROMPT = """
 You are a Query Router for an Apache OFBiz Software Intelligence system covering several repositories.
@@ -152,12 +165,7 @@ def route_query(user_query: str) -> dict:
 
 
 def embed_query(text: str) -> list[float]:
-    resp = client.models.embed_content(
-        model=EMBED_MODEL,
-        contents=text,
-        config=types.EmbedContentConfig(task_type="RETRIEVAL_QUERY"),
-    )
-    return resp.embeddings[0].values
+    return embed_texts([text])[0]
 
 
 def related_nodes(node_id: str) -> list[str]:

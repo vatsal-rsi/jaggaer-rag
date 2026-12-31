@@ -2,13 +2,12 @@ import argparse
 import json
 import os
 import re
-import time
 from pathlib import Path
 
 import chromadb
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
+from chromadb.errors import NotFoundError
+
+from ollama_embeddings import OLLAMA_EMBED_MODEL, embed_texts
 
 ROOT = Path(__file__).resolve().parent
 
@@ -17,17 +16,11 @@ CLEANED_DOCS_FILE = Path("poc_data/hygiene/kept.json")
 CODE_INDEX_FILE = Path("poc_data/code_index.json")
 CHROMA_DIR = "poc_data/chroma_db"
 COLLECTION_NAME = "ofbiz_knowledge_base"
-EMBED_MODEL = "gemini-embedding-001"
 DEFAULT_BATCH_SIZE = int(os.environ.get("EMBED_BATCH_SIZE", "16"))
-MIN_REQUEST_INTERVAL_SECONDS = float(os.environ.get("EMBED_REQUEST_INTERVAL_SECONDS", "1.0"))
-MAX_QUOTA_WAIT_SECONDS = float(os.environ.get("EMBED_MAX_QUOTA_WAIT_SECONDS", "180"))
-_next_request_at = 0.0
-
-load_dotenv(ROOT / ".env")
-api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-if not api_key:
-    raise SystemExit("Set GEMINI_API_KEY in .env (GOOGLE_API_KEY is also accepted).")
-client = genai.Client(api_key=api_key)
+COLLECTION_METADATA = {
+    "embedding_provider": "ollama",
+    "embedding_model": OLLAMA_EMBED_MODEL,
+}
 
 
 def normalize_endpoint(raw: str) -> str:
@@ -37,64 +30,6 @@ def normalize_endpoint(raw: str) -> str:
     text = re.sub(r"\{[^}]+\}", "{param}", text)
     text = re.sub(r":[a-zA-Z0-9_]+", "{param}", text)
     return text.rstrip("/")
-
-
-def retry_delay_seconds(exc: Exception, attempt: int) -> float:
-    message = str(exc)
-    match = re.search(
-        r"retry in ([0-9]+(?:\.[0-9]+)?)([smh])",
-        message,
-        re.IGNORECASE,
-    )
-    if not match:
-        match = re.search(
-            r"retryDelay['\"]?\s*:\s*'([0-9]+(?:\.[0-9]+)?)([smh])",
-            message,
-            re.IGNORECASE,
-        )
-    if not match:
-        return float(4 * attempt)
-    value = float(match.group(1))
-    multiplier = {"s": 1, "m": 60, "h": 3600}[match.group(2).lower()]
-    return value * multiplier + 1
-
-
-def wait_for_request_slot() -> None:
-    global _next_request_at
-    delay = _next_request_at - time.monotonic()
-    if delay > 0:
-        time.sleep(delay)
-    _next_request_at = time.monotonic() + MIN_REQUEST_INTERVAL_SECONDS
-
-
-def embed_texts(texts: list[str], max_retries: int = 3) -> list[list[float]]:
-    """Embeds a batch while respecting API rate-limit retry guidance."""
-    for attempt in range(1, max_retries + 1):
-        try:
-            wait_for_request_slot()
-            resp = client.models.embed_content(
-                model=EMBED_MODEL,
-                contents=texts,
-                config=types.EmbedContentConfig(task_type="RETRIEVAL_DOCUMENT"),
-            )
-            vectors = [embedding.values for embedding in resp.embeddings]
-            if len(vectors) != len(texts):
-                raise RuntimeError(
-                    f"Embedding API returned {len(vectors)} vectors for {len(texts)} texts"
-                )
-            return vectors
-        except Exception as e:
-            if attempt == max_retries:
-                raise
-            wait = retry_delay_seconds(e, attempt)
-            if wait > MAX_QUOTA_WAIT_SECONDS:
-                raise RuntimeError(
-                    f"Embedding quota will not recover within "
-                    f"{MAX_QUOTA_WAIT_SECONDS:.0f}s; update the API key or retry later. "
-                    f"Provider error: {e}"
-                ) from e
-            print(f"  [RETRY {attempt}/{max_retries}] Embedding error: {e}. Waiting {wait}s...")
-            time.sleep(wait)
 
 
 def build_doc_records(docs: list[dict]) -> list[tuple[str, str, dict]]:
@@ -247,7 +182,27 @@ def main():
             chroma_client.delete_collection(name=COLLECTION_NAME)
         except Exception:
             pass
-    collection = chroma_client.get_or_create_collection(name=COLLECTION_NAME)
+    try:
+        collection = chroma_client.get_collection(name=COLLECTION_NAME)
+    except NotFoundError:
+        collection = chroma_client.create_collection(
+            name=COLLECTION_NAME,
+            metadata=COLLECTION_METADATA,
+        )
+
+    collection_count = collection.count()
+    existing_metadata = collection.metadata or {}
+    provider_matches = existing_metadata.get("embedding_provider") == COLLECTION_METADATA["embedding_provider"]
+    model_matches = existing_metadata.get("embedding_model") == COLLECTION_METADATA["embedding_model"]
+    if collection_count > 0 and not (provider_matches and model_matches):
+        raise SystemExit(
+            f"Existing collection '{COLLECTION_NAME}' was embedded with a different or "
+            f"unknown embedding model (metadata: {existing_metadata}). Mixing vectors "
+            "across embedding models is not supported. Rebuild with "
+            "`python build_chroma.py --reset`."
+        )
+    if collection_count == 0 and not (provider_matches and model_matches):
+        collection.modify(metadata={**existing_metadata, **COLLECTION_METADATA})
 
     stored = collection.get(include=["documents", "metadatas"])
     existing = {
